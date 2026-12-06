@@ -1,0 +1,12 @@
+# 一次性调试文件
+_shot.html
+_autotest.html
+_shots/
+playtests/
+# 中间素材（WAV 原件已转成 MP3，精灵只需要 PNG 图集）
+assets/music/*.wav
+assets/sfx/*.wav
+assets/sprites/*.tres
+assets/sprites/*_preview.gif
+assets/sprites/*_sheet_preview.png
+assets/sprites/hero2*

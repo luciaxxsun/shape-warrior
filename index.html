@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>数形勇士 · 几何与微积分闯关游戏</title>
+<style>
+:root{--bg:#070c19;--panel:#0d1730;--line:#1e2d50;--blue:#7fc4ff;--gold:#ffcc4d;--text:#e6efff;--dim:#8ea6cc}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#122347 0%,#070c19 60%);
+  color:var(--text);font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.65}
+.wrap{max-width:960px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:clamp(34px,7vw,64px);font-weight:900;letter-spacing:8px;margin:0;
+  background:linear-gradient(180deg,#eaf4ff,#7fc4ff 55%,#3a7bd5);-webkit-background-clip:text;background-clip:text;
+  color:transparent;text-align:center}
+.sub{text-align:center;color:var(--dim);letter-spacing:3px;font-size:14px;margin:6px 0 30px}
+.cta{display:block;width:fit-content;margin:0 auto 14px;padding:16px 52px;border-radius:16px;text-decoration:none;
+  font-size:20px;font-weight:800;letter-spacing:2px;color:#04121f;
+  background:linear-gradient(180deg,#a5dcff,#4aa3f0);box-shadow:0 12px 34px rgba(74,163,240,.35)}
+.cta:hover{filter:brightness(1.08)}
+.hint{text-align:center;color:#5d7ba8;font-size:12px;margin-bottom:36px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 36px}
+.shots img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+h2{font-size:15px;letter-spacing:4px;color:var(--gold);font-weight:700;margin:34px 0 12px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px}
+.lv{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 15px}
+.lv b{display:block;font-size:15px;color:#eaf3ff}
+.lv i{font-style:normal;font-size:12px;color:var(--blue);float:right;font-weight:700}
+.lv span{font-size:12.5px;color:var(--dim)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tier{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tier b{color:#eaf3ff}
+.tier span{display:block;font-size:12.5px;color:var(--dim)}
+.play{background:#0b1428;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;
+  padding:14px 18px;font-size:14px;color:#c7d9f2}
+.play code{background:#132348;padding:2px 7px;border-radius:5px;color:var(--gold);font-size:13px}
+footer{text-align:center;color:#41567a;font-size:12px;margin-top:48px;line-height:2}
+@media(max-width:640px){.shots{grid-template-columns:1fr}.wrap{padding:30px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>数形勇士</h1>
+  <div class="sub">几何 × 微积分 · 10 关 · 由浅入深</div>
+  <a class="cta" href="game.html">开始闯关</a>
+  <div class="hint">电脑上用数字键 1–4 选答案，手机直接点</div>
+
+  <div class="shots">
+    <img src="shots/lv1.png" alt="第1关 图形之门"/>
+    <img src="shots/lv8.png" alt="第8关 切线之刃"/>
+  </div>
+
+  <h2>10 个关卡</h2>
+  <div class="levels">
+    <div class="lv"><i>1</i><b>图形之门</b><span>边数 · 图形名称 · 锐角直角钝角 · 平行 · 对称轴</span></div>
+    <div class="lv"><i>2</i><b>周长小径</b><span>长方形 · 正方形 · 三角形 · L 形组合图形</span></div>
+    <div class="lv"><i>3</i><b>面积森林</b><span>长方形 · 三角形 · 平行四边形 · 梯形</span></div>
+    <div class="lv"><i>4</i><b>圆的圣殿</b><span>半径直径 → 周长、面积、半圆周长（π=3.14）</span></div>
+    <div class="lv"><i>5</i><b>勾股高塔</b><span>a²+b²=c² 正着算、反着算、网格两点距离</span></div>
+    <div class="lv"><i>6</i><b>立体深渊</b><span>正方体 · 长方体 · 圆柱的体积和表面积</span></div>
+    <div class="lv"><i>7</i><b>斜率山道</b><span>两点斜率 · y=kx+b · 平均变化率 · 水平线</span></div>
+    <div class="lv"><i>8</i><b>切线之刃</b><span>导数 = 切线斜率：x²、x³、2x²、极值点</span></div>
+    <div class="lv"><i>9</i><b>积分之海</b><span>定积分 = 曲线下的面积（长方形、三角形、梯形）</span></div>
+    <div class="lv"><i>10</i><b>微积分之王</b><span>全部混合，最终 BOSS 战</span></div>
+  </div>
+
+  <h2>三档难度</h2>
+  <div class="tiers">
+    <div class="tier"><b>轻松</b><span>3 个选项 · 5 颗心 · 有提示按钮</span></div>
+    <div class="tier"><b>标准</b><span>4 个选项 · 4 颗心 · 数字中等</span></div>
+    <div class="tier"><b>挑战</b><span>4 个选项 · 3 颗心 · 数字更大</span></div>
+  </div>
+
+  <h2>怎么玩</h2>
+  <div class="play">
+    每题看一张图形卡 → 选出答案 → 答对勇者出剑砍怪，答错扣一颗心并立刻看到解析。<br>
+    每关 6 题，按正确率给 ★（100% 三星，≥80% 两星）。<br>
+    答错的题会进<b style="color:#ffd27a">错题本</b>，之后有约 1/3 的概率再考你一次。<br>
+    进度、最高分存在浏览器本地，关掉再打开还在。<br>
+    快捷键：<code>1 2 3 4</code> 选答案 · <code>Enter</code> 开始 / 继续
+  </div>
+
+  <footer>
+    素材由 GameForge 本地生成（精灵 / 音效 / 音乐），图形由 Canvas 实时绘制<br>
+    单文件版本可离线双击玩：仓库里的 <code>数形勇士.html</code>
+  </footer>
+</div>
+</body>
+</html>

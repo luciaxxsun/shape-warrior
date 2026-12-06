@@ -1,0 +1,1608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>数形勇士 · 几何与微积分</title>
+<style>
+:root{
+  --bg:#070c19; --panel:#0e1730; --line:#1e2d50;
+  --blue:#7fc4ff; --gold:#ffcc4d; --text:#e6efff; --dim:#8ea6cc;
+  --red:#ff5d7a; --green:#5ce1a4; --purple:#b06bff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#122347 0%,#070c19 60%);
+  color:var(--text);font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:7px;
+  padding:9px 14px 10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));max-width:1180px;margin:0 auto}
+
+/* ---------- HUD ---------- */
+#hud{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-size:13px;color:var(--dim);flex-wrap:nowrap;overflow:hidden}
+.chip{background:linear-gradient(180deg,#132348,#0c1730);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;line-height:1.5}
+.chip b{color:var(--text);font-weight:700}
+.chip.icon{padding:5px 11px;cursor:pointer;color:var(--dim);font-size:14px;font-family:inherit}
+.chip.icon:hover{color:var(--text);border-color:#33507f}
+#hearts{letter-spacing:1px;font-size:15px;line-height:1}
+.hp-on{color:var(--red);text-shadow:0 0 8px rgba(255,93,122,.6)}
+.hp-off{color:#33405e}
+#bar{flex:1;min-width:50px;height:7px;background:#0d1730;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+#barFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6fd0,#7fc4ff);transition:width .35s ease}
+
+/* ---------- 图形区 ---------- */
+#arena{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;justify-content:center}
+#dcard{position:relative;flex:1 1 auto;max-width:820px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#0d1832,#0a1327);border:1px solid #22345c;
+  box-shadow:0 16px 44px rgba(0,0,0,.5), inset 0 0 60px rgba(60,120,220,.06)}
+#diagram{display:block;width:100%;height:100%}
+
+/* ---------- 战斗条 ---------- */
+#ribbon{flex:0 0 auto;width:100%;height:98px;border-radius:14px;border:1px solid var(--line);
+  background:#0a1226;box-shadow:inset 0 0 30px rgba(60,120,220,.05)}
+
+/* ---------- 题干 ---------- */
+#qtext{flex:0 0 auto;text-align:center;font-size:clamp(15px,2.1vh,19px);line-height:1.45;
+  font-weight:700;color:#eaf3ff;letter-spacing:.2px;padding:0 4px;min-height:2.4em;
+  display:flex;align-items:center;justify-content:center;gap:10px}
+#hintBtn{font-size:12px;font-family:inherit;background:#1a2b4d;color:var(--gold);border:1px solid #33507f;
+  border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+#hintBtn:hover{background:#22365f}
+
+/* ---------- 选项 ---------- */
+#answers{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ans{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:13px;cursor:pointer;
+  background:linear-gradient(180deg,#132348,#0d1830);border:1.5px solid #22345c;color:var(--text);
+  font-family:inherit;font-size:clamp(14px,1.9vh,17px);font-weight:600;text-align:left;
+  transition:transform .08s,border-color .15s,background .15s;min-height:52px}
+.ans:hover{border-color:#3d68ab;background:linear-gradient(180deg,#182c58,#101c38)}
+.ans:active{transform:scale(.985)}
+.ans b{display:grid;place-items:center;width:24px;height:24px;flex:0 0 auto;border-radius:7px;
+  background:#1d3560;font-size:12px;color:var(--blue)}
+.ans.ok{border-color:var(--green);background:linear-gradient(180deg,#123a2c,#0c2820);color:#c6ffe6}
+.ans.ok b{background:var(--green);color:#06231a}
+.ans.no{border-color:var(--red);background:linear-gradient(180deg,#3a1220,#28101a);color:#ffc9d4}
+.ans.no b{background:var(--red);color:#2a0510}
+.ans:disabled{cursor:default}
+
+/* ---------- 反馈 ---------- */
+#explain{flex:0 0 auto;min-height:38px;text-align:center;font-size:clamp(12px,1.6vh,14px);
+  color:var(--dim);line-height:1.4;padding:0 6px;display:flex;align-items:center;justify-content:center}
+#explain.good{color:var(--green)}
+#explain.bad{color:#ffb3c2}
+
+/* ---------- 全屏卡片 ---------- */
+.screen{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;padding:26px 20px;overflow-y:auto;
+  background:radial-gradient(1000px 640px at 50% 0%,#10203f 0%,#070c19 66%)}
+.screen[hidden]{display:none}
+.lgTitle{font-size:clamp(30px,6vh,52px);font-weight:900;letter-spacing:6px;
+  background:linear-gradient(180deg,#eaf4ff,#7fc4ff 55%,#3a7bd5);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 40px rgba(127,196,255,.25)}
+.lgSub{font-size:14px;color:var(--dim);letter-spacing:3px;margin-top:-8px}
+.tiers{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.tier{padding:9px 18px;border-radius:999px;border:1.5px solid #24365c;background:#0e1a34;color:var(--dim);
+  font-family:inherit;font-size:14px;cursor:pointer;transition:.15s}
+.tier small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+.tier.on{border-color:var(--blue);background:linear-gradient(180deg,#1a3566,#122448);color:#eaf3ff;
+  box-shadow:0 0 22px rgba(127,196,255,.25)}
+.bigBtn{padding:15px 44px;border-radius:16px;border:none;cursor:pointer;font-family:inherit;
+  font-size:19px;font-weight:800;letter-spacing:2px;color:#04121f;
+  background:linear-gradient(180deg,#a5dcff,#4aa3f0);box-shadow:0 10px 30px rgba(74,163,240,.35)}
+.bigBtn:hover{filter:brightness(1.08)}
+.bigBtn:active{transform:translateY(1px)}
+.bigBtn .k{font-size:12px;opacity:.65;font-weight:600;letter-spacing:0;margin-left:6px}
+.ghostBtn{padding:11px 26px;border-radius:13px;border:1.5px solid #24365c;background:#0e1a34;color:var(--dim);
+  font-family:inherit;font-size:15px;cursor:pointer}
+.ghostBtn:hover{color:var(--text);border-color:#3d68ab}
+.levels{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:560px;margin-top:8px}
+.lv{width:38px;height:38px;border-radius:11px;border:1.5px solid #1e2d50;background:#0b1428;color:#3f5178;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:default;display:grid;place-items:center}
+.lv.open{border-color:#2f5188;color:var(--blue);cursor:pointer;background:#0f1e3a}
+.lv.open:hover{border-color:var(--blue)}
+.lv.cur{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(255,204,77,.25)}
+.foot{font-size:12px;color:#5d7ba8;margin-top:10px;letter-spacing:.5px}
+.tag{font-size:13px;color:var(--blue);letter-spacing:4px}
+.introName{font-size:clamp(24px,4.4vh,38px);font-weight:900;letter-spacing:4px;color:#eaf3ff}
+.introTip{font-size:15px;color:#b9cdea;max-width:520px;text-align:center;line-height:1.6}
+.exCard{max-width:560px;background:#0d1a33;border:1px solid #22345c;border-left:3px solid var(--gold);
+  border-radius:12px;padding:13px 18px;font-size:14px;color:#c7d9f2;line-height:1.65;text-align:left}
+.exCard b{color:var(--gold);letter-spacing:2px;display:block;margin-bottom:4px;font-size:12px}
+.meta{font-size:13px;color:#5d7ba8;letter-spacing:1px}
+.cd{font-size:12px;color:#4c6690}
+.stars{font-size:clamp(30px,5vh,46px);letter-spacing:10px;color:#25354f}
+.stars .s{color:var(--gold);text-shadow:0 0 22px rgba(255,204,77,.55)}
+.statRow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.stat{background:#0d1a33;border:1px solid #22345c;border-radius:12px;padding:10px 20px;text-align:center;min-width:100px}
+.stat i{display:block;font-style:normal;font-size:11px;color:#5d7ba8;letter-spacing:1px}
+.stat b{font-size:21px;color:#eaf3ff}
+.missBox{max-width:600px;width:100%;max-height:26vh;overflow-y:auto;background:#0b1428;
+  border:1px solid #1e2d50;border-radius:12px;padding:10px 14px;font-size:13px;color:#a9c0de;line-height:1.7}
+.missBox h4{margin:0 0 6px;font-size:12px;color:var(--gold);letter-spacing:2px;font-weight:700}
+.missItem{padding:6px 0;border-top:1px dashed #1b2a49}
+.missItem:first-of-type{border-top:none}
+.missItem em{font-style:normal;color:var(--red)}
+.missItem strong{color:var(--green);font-weight:700}
+@media (max-width:620px){
+  #app{padding:7px 9px 8px}
+  #hud{font-size:11px;gap:5px}
+  .chip{padding:4px 8px;font-size:11px}
+  #bar{min-width:26px}
+  #ribbon{height:64px}
+  #answers{gap:6px}
+  .ans{min-height:46px;padding:9px 10px;gap:7px}
+  .ans b{width:20px;height:20px;font-size:10px}
+  .lv{width:32px;height:32px;font-size:11px;border-radius:9px}
+  .lgTitle{letter-spacing:3px}
+  .screen{gap:10px;padding:18px 14px}
+  .missBox{max-height:22vh}
+}
+@media (max-height:640px){
+  #qtext{font-size:14px;min-height:2em}
+  .ans{min-height:42px;padding:7px 10px}
+  #explain{min-height:28px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="chip"><b id="lvName">第 1 关</b></div>
+    <div class="chip"><span id="qNum">1 / 6</span></div>
+    <div id="bar"><i id="barFill"></i></div>
+    <div class="chip">分数 <b id="score">0</b></div>
+    <div class="chip" id="hpChip"><span id="hearts"></span></div>
+    <button class="chip icon" id="muteBtn" title="声音">🔊</button>
+    <button class="chip icon" id="quitBtn" title="返回">✕</button>
+  </div>
+
+  <div id="arena"><div id="dcard"><canvas id="diagram"></canvas></div></div>
+
+  <canvas id="ribbon"></canvas>
+
+  <div id="qtext">准备开始…</div>
+  <div id="answers"></div>
+  <div id="explain"></div>
+</div>
+
+<!-- ============ 菜单 ============ -->
+<div class="screen" id="scrMenu">
+  <div class="lgTitle">数形勇士</div>
+  <div class="lgSub">几何 × 微积分 · 10 关 · 由浅入深</div>
+  <div class="tiers" id="tiers"></div>
+  <button class="bigBtn" id="startBtn">开始冒险<span class="k">Enter</span></button>
+  <div class="levels" id="levelChips"></div>
+  <div class="foot">数字键 1–4 选答案 · 答对出剑，答错扣心 · 音效可在右上角关闭</div>
+</div>
+
+<!-- ============ 关卡介绍 ============ -->
+<div class="screen" id="scrIntro" hidden>
+  <div class="tag" id="introTag">第 1 关 / 10</div>
+  <div class="introName" id="introName">图形之门</div>
+  <div class="introTip" id="introTip"></div>
+  <div class="exCard"><b>例题</b><span id="introEx"></span></div>
+  <div class="meta" id="introMeta"></div>
+  <button class="bigBtn" id="goBtn">进入关卡<span class="k">Enter</span></button>
+  <div class="cd" id="introCd">3 秒后自动开始</div>
+</div>
+
+<!-- ============ 过关 ============ -->
+<div class="screen" id="scrClear" hidden>
+  <div class="tag" id="clearTag">第 1 关 · 通关</div>
+  <div class="stars" id="clearStars"></div>
+  <div class="statRow">
+    <div class="stat"><i>本关正确率</i><b id="clearAcc">100%</b></div>
+    <div class="stat"><i>本关得分</i><b id="clearScore">0</b></div>
+    <div class="stat"><i>最高连击</i><b id="clearCombo">0</b></div>
+  </div>
+  <div class="missBox" id="clearMiss" hidden></div>
+  <button class="bigBtn" id="nextBtn">下一关<span class="k">Enter</span></button>
+  <div class="cd" id="clearCd">6 秒后自动继续</div>
+</div>
+
+<!-- ============ 通关 ============ -->
+<div class="screen" id="scrWin" hidden>
+  <div class="lgTitle" style="font-size:clamp(26px,5vh,42px);letter-spacing:4px">微积分之王 · 陨落</div>
+  <div class="stars" id="winStars"></div>
+  <div class="statRow">
+    <div class="stat"><i>总正确率</i><b id="winAcc">0%</b></div>
+    <div class="stat"><i>总分</i><b id="winScore">0</b></div>
+    <div class="stat"><i>最高分</i><b id="winBest">0</b></div>
+    <div class="stat"><i>星星</i><b id="winStar">0</b></div>
+  </div>
+  <div class="missBox" id="winMiss" hidden></div>
+  <button class="bigBtn" id="againBtn">再来一局<span class="k">Enter</span></button>
+  <button class="ghostBtn" id="winMenuBtn">返回菜单</button>
+</div>
+
+<!-- ============ 失败 ============ -->
+<div class="screen" id="scrOver" hidden>
+  <div class="tag">心已用尽</div>
+  <div class="introName">本关重来</div>
+  <div class="statRow">
+    <div class="stat"><i>本关正确率</i><b id="overAcc">0%</b></div>
+    <div class="stat"><i>分数</i><b id="overScore">0</b></div>
+  </div>
+  <div class="missBox" id="overMiss" hidden></div>
+  <button class="bigBtn" id="retryBtn">重试本关<span class="k">Enter</span></button>
+  <button class="ghostBtn" id="overMenuBtn">返回菜单</button>
+</div>
+
+<script>
+/* =====================================================================
+   数形勇士 · 几何与微积分
+   单文件网页游戏：CSS + Canvas + 原生 JS，无依赖
+   ===================================================================== */
+
+/* ---------- 小工具 ---------- */
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[(Math.random()*a.length)|0];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const fx2 = n => Math.round(n*100)/100;
+const FONT = '"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+
+const A = 'assets/';
+const SPR = { hero: A+'sprites/hero.png', slime: A+'sprites/mon_slime.png', bat: A+'sprites/mon_bat.png',
+  ghost: A+'sprites/mon_ghost.png', golem: A+'sprites/mon_golem.png', beast: A+'sprites/mon_beast.png' };
+const AUD = { bgmMain: A+'audio/bgm_main.mp3', bgmBoss: A+'audio/bgm_boss.mp3' };
+const SFXP = {
+  click: [A+'audio/sfx_click_1.mp3', A+'audio/sfx_click_2.mp3'],
+  hit:   [A+'audio/sfx_hit_1.mp3', A+'audio/sfx_hit_2.mp3', A+'audio/sfx_hit_3.mp3'],
+  whoosh:[A+'audio/sfx_whoosh_1.mp3', A+'audio/sfx_whoosh_2.mp3'],
+  hurt:  [A+'audio/sfx_hurt_1.mp3', A+'audio/sfx_hurt_2.mp3'],
+  power: [A+'audio/sfx_powerup_1.mp3', A+'audio/sfx_powerup_2.mp3'],
+  coin:  [A+'audio/sfx_coin_1.mp3', A+'audio/sfx_coin_2.mp3', A+'audio/sfx_coin_3.mp3']
+};
+
+/* ---------- 图像资源 ---------- */
+const IMG = {};
+for(const k in SPR){ const im = new Image(); im.src = SPR[k]; IMG[k] = im; }
+
+/* ---------- 音效 ---------- */
+const SFX = {
+  on: true,
+  play(name, vol){
+    if(!this.on || !SFXP[name]) return;
+    const pool = SFXP[name];
+    try{ const a = new Audio(pool[(Math.random()*pool.length)|0]); a.volume = vol || .5; a.play().catch(()=>{}); }catch(e){}
+  }
+};
+const BGM = {
+  el: new Audio(AUD.bgmMain), on: true, boss: false,
+  start(){ this.el.loop = true; this.el.volume = .30; this.el.play().catch(()=>{}); },
+  setBoss(b){
+    if(this.boss === b) return; this.boss = b;
+    this.el.src = b ? AUD.bgmBoss : AUD.bgmMain;
+    if(this.on) this.el.play().catch(()=>{});
+  },
+  toggle(){
+    this.on = !this.on;
+    if(this.on){ this.el.play().catch(()=>{}); } else { this.el.pause(); }
+    return this.on;
+  }
+};
+
+/* =====================================================================
+   绘图基础（所有图形都在 640 × 400 的逻辑坐标里画）
+   ===================================================================== */
+const DW = 640, DH = 400;
+
+function rr(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+function dClear(c){
+  const g = c.createRadialGradient(320,190,20,320,190,430);
+  g.addColorStop(0,'#101d3a'); g.addColorStop(1,'#070d1b');
+  c.fillStyle = g; c.fillRect(0,0,DW,DH);
+  c.save(); c.strokeStyle = 'rgba(70,110,180,.13)'; c.lineWidth = 1;
+  for(let x=0;x<=DW;x+=32){ c.beginPath(); c.moveTo(x+.5,0); c.lineTo(x+.5,DH); c.stroke(); }
+  for(let y=0;y<=DH;y+=32){ c.beginPath(); c.moveTo(0,y+.5); c.lineTo(DW,y+.5); c.stroke(); }
+  c.restore();
+}
+function tag(c, text, x, y, color){
+  color = color || '#dbe9ff';
+  c.font = '700 21px ' + FONT;
+  const w = c.measureText(text).width;
+  x = Math.max(w/2 + 14, Math.min(DW - w/2 - 14, x));
+  y = Math.max(22, Math.min(DH - 22, y));
+  c.fillStyle = 'rgba(6,11,22,.9)';
+  rr(c, x - w/2 - 9, y - 17, w + 18, 34, 9); c.fill();
+  c.strokeStyle = 'rgba(127,196,255,.3)'; c.lineWidth = 1.4; c.stroke();
+  c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(text, x, y + 1);
+}
+function polyPath(c, pts){
+  c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  for(let i=1;i<pts.length;i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath();
+}
+function drawPoly(c, pts, opt){
+  opt = opt || {};
+  polyPath(c, pts);
+  c.fillStyle = opt.fill || 'rgba(90,160,255,.15)'; c.fill();
+  c.strokeStyle = opt.stroke || '#7fc4ff'; c.lineWidth = opt.lw || 3.5;
+  c.lineJoin = 'round'; c.stroke();
+  if(opt.dots !== false){
+    pts.forEach(p => { c.beginPath(); c.arc(p[0],p[1],4.5,0,7); c.fillStyle = '#9fd8ff'; c.fill(); });
+  }
+}
+function labelEdges(c, pts, labels, color){
+  const cx = pts.reduce((s,p)=>s+p[0],0)/pts.length;
+  const cy = pts.reduce((s,p)=>s+p[1],0)/pts.length;
+  for(let i=0;i<pts.length;i++){
+    if(!labels[i]) continue;
+    const p = pts[i], q = pts[(i+1)%pts.length];
+    const mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2;
+    let dx = mx-cx, dy = my-cy; const L = Math.hypot(dx,dy) || 1;
+    tag(c, labels[i], mx + dx/L*40, my + dy/L*40, color);
+  }
+}
+function regular(n, cx, cy, r, rot){
+  rot = rot || 0; const pts = [];
+  for(let i=0;i<n;i++){ const a = rot + i*2*Math.PI/n - Math.PI/2; pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]); }
+  return pts;
+}
+function rightAngle(c, v, a, b, size){
+  size = size || 18;
+  const n1 = [a[0]-v[0], a[1]-v[1]], l1 = Math.hypot(n1[0],n1[1]) || 1;
+  const n2 = [b[0]-v[0], b[1]-v[1]], l2 = Math.hypot(n2[0],n2[1]) || 1;
+  const p1 = [v[0]+n1[0]/l1*size, v[1]+n1[1]/l1*size];
+  const p2 = [v[0]+n2[0]/l2*size, v[1]+n2[1]/l2*size];
+  const p3 = [p1[0]+n2[0]/l2*size, p1[1]+n2[1]/l2*size];
+  c.beginPath(); c.moveTo(p1[0],p1[1]); c.lineTo(p3[0],p3[1]); c.lineTo(p2[0],p2[1]);
+  c.strokeStyle = '#ffcc4d'; c.lineWidth = 2.4; c.stroke();
+}
+function dashLine(c, x1, y1, x2, y2, color){
+  c.save(); c.setLineDash([7,7]); c.strokeStyle = color || '#ffcc4d'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.restore();
+}
+
+/* ---------- 坐标系 ---------- */
+function plotBox(){ return { x: 96, y: 34, w: 440, h: 292 }; }
+function plotMap(xmax, ymax){
+  const B = plotBox();
+  return {
+    B, xmax, ymax,
+    X: u => B.x + u/xmax*B.w,
+    Y: v => B.y + B.h - v/ymax*B.h
+  };
+}
+function drawPlot(c, P, xLabel, yLabel){
+  const B = P.B;
+  c.save();
+  c.strokeStyle = 'rgba(70,110,180,.18)'; c.lineWidth = 1;
+  for(let i=1;i<=5;i++){
+    const gx = B.x + B.w*i/5, gy = B.y + B.h*i/5;
+    c.beginPath(); c.moveTo(gx,B.y); c.lineTo(gx,B.y+B.h); c.stroke();
+    c.beginPath(); c.moveTo(B.x,gy); c.lineTo(B.x+B.w,gy); c.stroke();
+  }
+  c.strokeStyle = '#5b86c4'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(B.x, B.y+B.h); c.lineTo(B.x+B.w+18, B.y+B.h); c.stroke();
+  c.beginPath(); c.moveTo(B.x, B.y+B.h); c.lineTo(B.x, B.y-14); c.stroke();
+  // 箭头
+  c.fillStyle = '#5b86c4';
+  c.beginPath(); c.moveTo(B.x+B.w+24,B.y+B.h); c.lineTo(B.x+B.w+14,B.y+B.h-5); c.lineTo(B.x+B.w+14,B.y+B.h+5); c.fill();
+  c.beginPath(); c.moveTo(B.x,B.y-20); c.lineTo(B.x-5,B.y-10); c.lineTo(B.x+5,B.y-10); c.fill();
+  c.font = '600 15px ' + FONT; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillStyle = '#7fa4d4'; c.fillText(xLabel || 'x', B.x+B.w+26, B.y+B.h+2);
+  c.fillStyle = '#7fa4d4'; c.fillText(yLabel || 'y', B.x-6, B.y-30);
+  c.restore();
+}
+function plotCurve(c, P, fn, to, color, lw){
+  c.beginPath();
+  const N = 160;
+  let started = false;
+  for(let i=0;i<=N;i++){
+    const u = P.xmax * i / N;
+    if(u > to) break;
+    const v = fn(u);
+    if(v > P.ymax * 1.02) break;
+    if(v < -P.ymax * 0.4) continue;
+    const x = P.X(u), y = P.Y(v);
+    if(started) c.lineTo(x,y); else { c.moveTo(x,y); started = true; }
+  }
+  c.strokeStyle = color || '#7fc4ff'; c.lineWidth = lw || 3; c.stroke();
+}
+function plotPoint(c, P, u, v, label, color){
+  const x = P.X(u), y = P.Y(v);
+  dashLine(c, x, P.B.y+P.B.h, x, y, 'rgba(255,204,77,.4)');
+  dashLine(c, P.B.x, y, x, y, 'rgba(255,204,77,.4)');
+  c.beginPath(); c.arc(x,y,6.5,0,7); c.fillStyle = color || '#ffcc4d'; c.fill();
+  c.beginPath(); c.arc(x,y,11,0,7); c.strokeStyle = 'rgba(255,204,77,.35)'; c.lineWidth = 2; c.stroke();
+  if(label) tag(c, label, x + 44, y - 30, color || '#ffcc4d');
+}
+
+/* =====================================================================
+   题目生成器
+   约定：每个生成器返回 {text, draw(c), ans, wrongs[], explain, hint}
+   ===================================================================== */
+function numQ(v, unit, cands){
+  const fmt = n => fx2(n) + unit;
+  const out = [], seen = new Set([fmt(v)]);
+  const push = n => {
+    if(!isFinite(n) || Math.abs(n) > 1e5) return;
+    if(v > 0 && n <= 0) return;
+    const s = fmt(n);
+    if(seen.has(s)) return;
+    seen.add(s); out.push(s);
+  };
+  for(const n of cands){ if(out.length >= 4) break; push(n); }
+  const extra = [v+1, v-1, v+2, v*2, v-2, v+3, v-3, v*3, v/2, v+5];
+  for(const n of extra){ if(out.length >= 4) break; push(n); }
+  return { ans: fmt(v), wrongs: out };
+}
+function wordQ(v, cands){ return { ans: v, wrongs: cands.filter(x => x !== v) }; }
+
+function mergeQ(o, nq){ o.ans = nq.ans; o.wrongs = nq.wrongs; return o; }
+
+/* ---------------- 第 1 关 · 图形 ---------------- */
+function gSides(diff){
+  const n = pick(diff === 0 ? [3,4,5] : [3,4,5,6]);
+  const pts = regular(n, 320, 205, 118, Math.random()*6.28);
+  const name = {3:'三角形',4:'四边形',5:'五边形',6:'六边形'}[n];
+  const wrongs = [3,4,5,6].filter(k => k !== n).map(k => k + ' 条');
+  return { text: '这个图形有几条边？', draw: c => { dClear(c); drawPoly(c, pts); },
+    ans: n + ' 条', wrongs, hint: '从任意一个顶点出发，数数有几条边。',
+    explain: '这是一个' + name + '，有 ' + n + ' 条边、' + n + ' 个角。' };
+}
+function gName(diff){
+  const kinds = ['正方形','长方形','平行四边形','梯形','三角形'];
+  const k = pick(diff === 0 ? ['正方形','长方形','三角形'] : kinds);
+  const cx = 320, cy = 198; let pts;
+  if(k === '正方形'){ const s = 190; pts = [[cx-s/2,cy-s/2],[cx+s/2,cy-s/2],[cx+s/2,cy+s/2],[cx-s/2,cy+s/2]]; }
+  else if(k === '长方形'){ const w = 274, h = 164; pts = [[cx-w/2,cy-h/2],[cx+w/2,cy-h/2],[cx+w/2,cy+h/2],[cx-w/2,cy+h/2]]; }
+  else if(k === '平行四边形'){ const w = 214, h = 158, sk = 58; pts = [[cx-w/2-sk/2,cy-h/2],[cx+w/2-sk/2,cy-h/2],[cx+w/2+sk/2,cy+h/2],[cx-w/2+sk/2,cy+h/2]]; }
+  else if(k === '梯形'){ const bt = 256, tp = 132, h = 158; pts = [[cx-bt/2,cy+h/2],[cx+bt/2,cy+h/2],[cx+tp/2,cy-h/2],[cx-tp/2,cy-h/2]]; }
+  else { pts = [[cx-132,cy+96],[cx+132,cy+96],[cx+56,cy-112]]; }
+  const feat = { 正方形:'四条边一样长，四个角都是直角', 长方形:'对边相等，四个角都是直角',
+    平行四边形:'两组对边分别平行且相等', 梯形:'只有一组对边平行', 三角形:'有三条边、三个角' }[k];
+  return { text: '这个图形叫什么名字？', draw: c => { dClear(c); drawPoly(c, pts); },
+    ans: k, wrongs: ['正方形','长方形','平行四边形','梯形','三角形','菱形'].filter(x => x !== k),
+    hint: '看对边是不是平行、长度是不是相等。', explain: '它的' + feat + '，所以是' + k + '。' };
+}
+function gAngle(diff){
+  const deg = pick(diff === 0 ? [45,90,135] : [35,55,70,90,110,140,160]);
+  const type = deg === 90 ? '直角' : (deg < 90 ? '锐角' : '钝角');
+  const V = [196, 322], R = 258;
+  const a2 = -deg * Math.PI/180;
+  const P1 = [V[0]+R, V[1]], P2 = [V[0]+Math.cos(a2)*R, V[1]+Math.sin(a2)*R];
+  const draw = c => {
+    dClear(c);
+    c.strokeStyle = '#7fc4ff'; c.lineWidth = 3.5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(V[0],V[1]); c.lineTo(P1[0],P1[1]); c.stroke();
+    c.beginPath(); c.moveTo(V[0],V[1]); c.lineTo(P2[0],P2[1]); c.stroke();
+    c.beginPath(); c.arc(V[0],V[1],86,0,a2,true);
+    c.strokeStyle = '#ffcc4d'; c.lineWidth = 3; c.stroke();
+    c.beginPath(); c.arc(V[0],V[1],6,0,7); c.fillStyle = '#9fd8ff'; c.fill();
+    const mid = a2/2;
+    tag(c, '?', V[0]+Math.cos(mid)*132, V[1]+Math.sin(mid)*132, '#ffcc4d');
+  };
+  return { text: '图中标出的这个角是什么角？', draw, ans: type,
+    wrongs: ['锐角','直角','钝角','平角'].filter(x => x !== type),
+    hint: '和直角（方方正正的那个）比一比。',
+    explain: '比 90° 小是锐角，正好 90° 是直角，比 90° 大（但不到 180°）是钝角。这个角是 ' + deg + '°。' };
+}
+function gParallel(diff){
+  const k = pick(['长方形','平行四边形','梯形','三角形']);
+  const groups = { 长方形:2, 平行四边形:2, 梯形:1, 三角形:0 };
+  const cx = 320, cy = 198; let pts;
+  if(k === '长方形'){ const w = 260, h = 170; pts = [[cx-w/2,cy-h/2],[cx+w/2,cy-h/2],[cx+w/2,cy+h/2],[cx-w/2,cy+h/2]]; }
+  else if(k === '平行四边形'){ const w = 210, h = 160, sk = 56; pts = [[cx-w/2-sk/2,cy-h/2],[cx+w/2-sk/2,cy-h/2],[cx+w/2+sk/2,cy+h/2],[cx-w/2+sk/2,cy+h/2]]; }
+  else if(k === '梯形'){ const bt = 256, tp = 128, h = 160; pts = [[cx-bt/2,cy+h/2],[cx+bt/2,cy+h/2],[cx+tp/2,cy-h/2],[cx-tp/2,cy-h/2]]; }
+  else { pts = [[cx-130,cy+96],[cx+130,cy+96],[cx+62,cy-108]]; }
+  const g = groups[k];
+  return { text: '这个图形里有几组互相平行的对边？', draw: c => { dClear(c); drawPoly(c, pts); },
+    ans: g + ' 组', wrongs: ['0 组','1 组','2 组','3 组'].filter(x => x !== g + ' 组'),
+    hint: '把每组对边朝两个方向延长，看会不会相交。',
+    explain: k + '有 ' + g + ' 组平行对边。' + (k === '三角形' ? '三角形没有对边。' : '') };
+}
+function gSymmetry(diff){
+  const list = [
+    { k:'正方形', n:4, pts: null, s: 190 },
+    { k:'长方形', n:2, pts: null, s: 0 },
+    { k:'等腰三角形', n:1, pts: [[320-118,300],[320+118,300],[320,110]] },
+    { k:'等边三角形', n:3, pts: [[320-126,306],[320+126,306],[320,96]] }
+  ];
+  const it = pick(diff === 0 ? [list[0], list[1], list[2]] : list);
+  let pts = it.pts;
+  if(it.k === '正方形') pts = [[320-it.s/2,198-it.s/2],[320+it.s/2,198-it.s/2],[320+it.s/2,198+it.s/2],[320-it.s/2,198+it.s/2]];
+  if(it.k === '长方形') pts = [[320-136,198-82],[320+136,198-82],[320+136,198+82],[320-136,198+82]];
+  const n = it.n;
+  return { text: '这个图形有几条对称轴？', draw: c => { dClear(c); drawPoly(c, pts, { dots:false }); },
+    ans: n + ' 条', wrongs: [0,1,2,3,4,5].filter(x => x !== n).slice(0,3).map(x => x + ' 条'),
+    hint: '沿着一条直线对折，两边能完全重合，那条线就是对称轴。',
+    explain: it.k + '有 ' + n + ' 条对称轴。' };
+}
+
+/* ---------------- 第 2 关 · 周长 ---------------- */
+function rectPts(cx, cy, w, h){ return [[cx-w/2,cy-h/2],[cx+w/2,cy-h/2],[cx+w/2,cy+h/2],[cx-w/2,cy+h/2]]; }
+
+function gRectPeri(diff){
+  const w = diff === 0 ? pick([4,5,6]) : diff === 1 ? pick([6,7,8,9]) : pick([12,15,18,24]);
+  const h = diff === 0 ? pick([2,3]) : diff === 1 ? pick([3,4,5]) : pick([6,9,11,13]);
+  const pts = rectPts(320, 198, 262, 152);
+  const nq = numQ(2*(w+h), ' cm', [w+h, w*h, 2*w+h, w+2*h, 2*w*h, (w+h)*4]);
+  return mergeQ({ text: '这个长方形的周长是多少？',
+    draw: c => { dClear(c); drawPoly(c, pts); labelEdges(c, pts, ['长 ' + w + ' cm', '宽 ' + h + ' cm', '长 ' + w + ' cm', '宽 ' + h + ' cm']); },
+    hint: '周长 =（长 + 宽）× 2，因为两条长、两条宽。',
+    explain: '周长 =（' + w + ' + ' + h + '）× 2 = ' + (2*(w+h)) + ' cm。' }, nq);
+}
+function gSquarePeri(diff){
+  const s = diff === 0 ? pick([3,4,5]) : diff === 1 ? pick([6,7,9]) : pick([11,13,17,25]);
+  const pts = rectPts(320, 198, 200, 200);
+  if(diff >= 1 && Math.random() < .5){
+    const nq = numQ(4*s, ' cm', [s*s, 2*s, s*3, s*4+2, s*s*2]);
+    return mergeQ({ text: '一个正方形花坛的周长是 ' + (4*s) + ' cm，它的边长是多少？',
+      draw: c => { dClear(c); drawPoly(c, pts); labelEdges(c, pts, ['?','?','?','?']); },
+      hint: '正方形四条边一样长，周长 ÷ 4 = 边长。',
+      explain: '边长 = ' + (4*s) + ' ÷ 4 = ' + s + ' cm。' }, nq);
+  }
+  const nq = numQ(4*s, ' cm', [s*s, s*3, s*2, s*4+4, s+s]);
+  return mergeQ({ text: '这个正方形的周长是多少？',
+    draw: c => { dClear(c); drawPoly(c, pts); labelEdges(c, pts, [s+' cm',s+' cm',s+' cm',s+' cm']); },
+    hint: '周长 = 边长 × 4。', explain: '周长 = ' + s + ' × 4 = ' + (4*s) + ' cm。' }, nq);
+}
+function gTriPeri(diff){
+  let a,b,d;
+  do{ a = rnd(3, diff===0?8:13); b = rnd(3, diff===0?8:13); d = rnd(3, diff===0?8:13); }
+  while(a+b<=d || a+d<=b || b+d<=a);
+  const pts = [[150,300],[490,300],[300,96]];
+  const nq = numQ(a+b+d, ' cm', [a*b, a+b, a+b+d+2, (a+b)*2, a*b/2]);
+  return mergeQ({ text: '这个三角形的周长是多少？',
+    draw: c => { dClear(c); drawPoly(c, pts); labelEdges(c, pts, [a+' cm', b+' cm', d+' cm']); },
+    hint: '周长就是把三条边加起来。', explain: '周长 = ' + a + ' + ' + b + ' + ' + d + ' = ' + (a+b+d) + ' cm。' }, nq);
+}
+function gLPeri(diff){
+  const W = diff === 0 ? 8 : 12, H = diff === 0 ? 6 : 9;
+  const cw = diff === 0 ? 3 : 5, ch = diff === 0 ? 2 : 4;
+  const s = 220 / W, x0 = 200, y0 = 118;
+  const x1 = x0 + W*s, y1 = y0 + (H-ch)*s, x2 = x1 - cw*s, y2 = y0 + H*s;
+  const pts = [[x0,y0],[x1,y0],[x1,y1],[x2,y1],[x2,y2],[x0,y2]];
+  const labels = [W+' cm', (H-ch)+' cm', cw+' cm', ch+' cm', (W-cw)+' cm', H+' cm'];
+  const nq = numQ(2*(W+H), ' cm', [W+H, W*H, 2*W+2*H+4, W*H-cw*ch, 2*(W+H)+2]);
+  return mergeQ({ text: '这个 L 形图形的周长是多少？',
+    draw: c => { dClear(c); drawPoly(c, pts); labelEdges(c, pts, labels); },
+    hint: '把凹进去的两条边平移到外面，就补成一个完整的长方形。',
+    explain: 'L 形可以补成 ' + W + '×' + H + ' 的长方形，周长不变 = ' + (2*(W+H)) + ' cm。' }, nq);
+}
+
+/* ---------------- 第 3 关 · 面积 ---------------- */
+function gRectArea(diff){
+  const w = diff === 0 ? pick([4,5,6]) : diff === 1 ? pick([7,8,9,12]) : pick([14,16,25,30]);
+  const h = diff === 0 ? pick([2,3]) : diff === 1 ? pick([4,5,6]) : pick([7,8,12,15]);
+  const pts = rectPts(320, 198, 262, 152);
+  const nq = numQ(w*h, ' cm²', [2*(w+h), w+h, w*h/2, w*h*2, (w+h)*2]);
+  return mergeQ({ text: '这个长方形的面积是多少？',
+    draw: c => { dClear(c); drawPoly(c, pts); labelEdges(c, pts, ['长 '+w+' cm','宽 '+h+' cm','长 '+w+' cm','宽 '+h+' cm']); },
+    hint: '面积 = 长 × 宽。', explain: '面积 = ' + w + ' × ' + h + ' = ' + (w*h) + ' cm²。' }, nq);
+}
+function gTriArea(diff){
+  const b = diff === 0 ? pick([6,8,10]) : diff === 1 ? pick([9,12,14,15]) : pick([16,18,24,30]);
+  const h = diff === 0 ? pick([4,5]) : diff === 1 ? pick([6,7,8]) : pick([9,11,13,15]);
+  const bw = 360, bh = Math.max(110, Math.min(236, bw*h/b));
+  const x0 = 320 - bw/2, yb = 312, ax = x0 + bw*0.62, ay = yb - bh;
+  const pts = [[x0,yb],[x0+bw,yb],[ax,ay]];
+  const nq = numQ(b*h/2, ' cm²', [b*h, b+h, b*h/2+ b, b*h*2, b+h*2]);
+  return mergeQ({ text: '这个三角形的面积是多少？',
+    draw: c => {
+      dClear(c); drawPoly(c, pts);
+      dashLine(c, ax, ay, ax, yb);
+      rightAngle(c, [ax,yb], [x0+bw,yb], [ax,ay], 15);
+      tag(c, '底 '+b+' cm', x0+bw/2, yb+44, '#cfe4ff');
+      tag(c, '高 '+h+' cm', ax-54, (ay+yb)/2, '#ffcc4d');
+    },
+    hint: '面积 = 底 × 高 ÷ 2。', explain: '面积 = ' + b + ' × ' + h + ' ÷ 2 = ' + (b*h/2) + ' cm²。' }, nq);
+}
+function gParaArea(diff){
+  const b = diff === 0 ? pick([5,6,8]) : diff === 1 ? pick([7,9,12]) : pick([14,15,18]);
+  const h = diff === 0 ? pick([3,4]) : diff === 1 ? pick([5,6]) : pick([7,9,11]);
+  const bw = 270, bh = Math.max(100, Math.min(200, bw*h/b)), sk = bw*0.18;
+  const x0 = 320 - bw/2, yb = 300, yt = yb - bh;
+  const pts = [[x0, yb],[x0+bw, yb],[x0+bw+sk, yt],[x0+sk, yt]];
+  const nq = numQ(b*h, ' cm²', [b*h/2, b*h+h, b+h, b*h*2]);
+  return mergeQ({ text: '这个平行四边形的面积是多少？',
+    draw: c => {
+      dClear(c); drawPoly(c, pts);
+      dashLine(c, x0+sk, yt, x0+sk, yb);
+      rightAngle(c, [x0+sk,yb], [x0+bw,yb], [x0+sk,yt], 14);
+      tag(c, '底 '+b+' cm', x0+bw/2, yb+42, '#cfe4ff');
+      tag(c, '高 '+h+' cm', x0+sk+56, (yb+yt)/2, '#ffcc4d');
+    },
+    hint: '把左边那个三角形剪下来，拼到右边，就变成长方形。',
+    explain: '平行四边形面积 = 底 × 高 = ' + b + ' × ' + h + ' = ' + (b*h) + ' cm²（不是斜边！）。' }, nq);
+}
+function gTrapArea(diff){
+  const a = diff === 0 ? 10 : 12;
+  const b = diff === 0 ? 6 : 8;
+  const h = diff === 0 ? 4 : 6;
+  const bw = 300, tw = bw*b/a, bh = Math.max(110, Math.min(210, bw*h/a));
+  const yb = 306, yt = yb - bh;
+  const pts = [[320-bw/2, yb],[320+bw/2, yb],[320+tw/2, yt],[320-tw/2, yt]];
+  const nq = numQ((a+b)*h/2, ' cm²', [a*b, (a+b)*h, a+b+h, (a*b)/2]);
+  return mergeQ({ text: '这个梯形的面积是多少？',
+    draw: c => {
+      dClear(c); drawPoly(c, pts);
+      dashLine(c, 320, yt, 320, yb);
+      rightAngle(c, [320,yb], [320+bw/2,yb], [320,yt], 14);
+      tag(c, '下底 '+a+' cm', 320, yb+44, '#cfe4ff');
+      tag(c, '上底 '+b+' cm', 320, yt-30, '#cfe4ff');
+      tag(c, '高 '+h+' cm', 320+58, (yb+yt)/2, '#ffcc4d');
+    },
+    hint: '面积 =（上底 + 下底）× 高 ÷ 2。',
+    explain: '面积 =（' + b + ' + ' + a + '）× ' + h + ' ÷ 2 = ' + ((a+b)*h/2) + ' cm²。' }, nq);
+}
+
+/* ---------------- 第 4 关 · 圆 ---------------- */
+function circleDraw(c, r, label, dshow){
+  dClear(c);
+  c.beginPath(); c.arc(320,198,130,0,7);
+  c.fillStyle = 'rgba(90,160,255,.12)'; c.fill();
+  c.strokeStyle = '#7fc4ff'; c.lineWidth = 3.5; c.stroke();
+  c.beginPath(); c.arc(320,198,5,0,7); c.fillStyle = '#ffcc4d'; c.fill();
+  if(dshow){
+    c.beginPath(); c.moveTo(190,198); c.lineTo(450,198); c.strokeStyle = '#ffcc4d'; c.lineWidth = 2.4;
+    c.setLineDash([7,6]); c.stroke(); c.setLineDash([]);
+    tag(c, label, 320, 232, '#ffcc4d');
+  } else {
+    c.beginPath(); c.moveTo(320,198); c.lineTo(450,198); c.strokeStyle = '#ffcc4d'; c.lineWidth = 2.4; c.stroke();
+    tag(c, label, 400, 170, '#ffcc4d');
+  }
+}
+function gCirclePeri(diff){
+  const r = diff === 0 ? pick([1,2,3]) : diff === 1 ? pick([2,3,5]) : pick([5,10,12]);
+  const nq = numQ(2*3.14*r, ' cm', [3.14*r*r, 3.14*r, 2*r, 6.28*r*r, 3.14*r*4]);
+  return mergeQ({ text: '这个圆的周长是多少？（π 取 3.14）',
+    draw: c => circleDraw(c, r, 'r = ' + r + ' cm'),
+    hint: '周长 C = 2πr。', explain: 'C = 2 × 3.14 × ' + r + ' = ' + fx2(6.28*r) + ' cm。' }, nq);
+}
+function gCircleArea(diff){
+  const r = diff === 0 ? pick([1,2]) : diff === 1 ? pick([3,4,5]) : pick([6,10]);
+  const nq = numQ(3.14*r*r, ' cm²', [2*3.14*r, 3.14*r, 3.14*2*r*r, 2*r*2*r]);
+  return mergeQ({ text: '这个圆的面积是多少？（π 取 3.14）',
+    draw: c => circleDraw(c, r, 'r = ' + r + ' cm'),
+    hint: '面积 S = πr²，是 r × r 再乘 3.14。',
+    explain: 'S = 3.14 × ' + r + '² = ' + fx2(3.14*r*r) + ' cm²。' }, nq);
+}
+function gCircleDia(diff){
+  const d = diff === 0 ? pick([4,6]) : pick([10,12,20]);
+  const r = d/2;
+  const nq = numQ(3.14*r*r, ' cm²', [2*3.14*r, 3.14*d*d, 3.14*r, d*d]);
+  return mergeQ({ text: '这个圆的直径是 ' + d + ' cm，面积是多少？（π 取 3.14）',
+    draw: c => circleDraw(c, r, 'd = ' + d + ' cm', true),
+    hint: '先求半径 r = d ÷ 2，再用 S = πr²。',
+    explain: 'r = ' + d + ' ÷ 2 = ' + r + ' cm，S = 3.14 × ' + r + '² = ' + fx2(3.14*r*r) + ' cm²。' }, nq);
+}
+function gSemiPeri(diff){
+  const r = pick([2,3,5,10]);
+  const nq = numQ(3.14*r + 2*r, ' cm', [3.14*r, 3.14*r/2, 2*3.14*r, 3.14*r+2*r+2]);
+  return { text: '这个半圆的周长是多少？（π 取 3.14，含直径那条边）',
+    draw: c => {
+      dClear(c);
+      c.beginPath(); c.arc(320, 250, 130, Math.PI, 0);
+      c.closePath(); c.fillStyle = 'rgba(90,160,255,.12)'; c.fill();
+      c.strokeStyle = '#7fc4ff'; c.lineWidth = 3.5; c.stroke();
+      c.beginPath(); c.moveTo(320,250); c.lineTo(450,250); c.strokeStyle = '#ffcc4d'; c.lineWidth = 2.4; c.stroke();
+      tag(c, 'r = ' + r + ' cm', 400, 220, '#ffcc4d');
+    },
+    ans: nq.ans, wrongs: nq.wrongs, hint: '半圆周长 = 半个圆周 + 一条直径。',
+    explain: '半圆弧 = 3.14 × ' + r + ' = ' + fx2(3.14*r) + ' cm，再加直径 ' + (2*r) + ' cm，共 ' + fx2(3.14*r+2*r) + ' cm。' };
+}
+
+/* ---------------- 第 5 关 · 勾股 ---------------- */
+function gPythHyp(diff){
+  const tri = pick(diff === 0 ? [[3,4,5],[6,8,10]] : [[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);
+  let a = tri[0], b = tri[1]; const c = tri[2];
+  if(a > b){ const t = a; a = b; b = t; }
+  const H = 212, Wp = a * H / b;
+  const x0 = 320 - Wp/2, yb = 316;
+  const pts = [[x0, yb],[x0+Wp, yb],[x0, yb-H]];
+  const nq = numQ(c, ' cm', [a+b, c+1, c-1, a*b/2, a*a+b*b]);
+  return mergeQ({ text: '这个直角三角形的斜边是多少？',
+    draw: c2 => {
+      dClear(c2); drawPoly(c2, pts);
+      rightAngle(c2, [x0,yb], [x0+Wp,yb], [x0,yb-H], 18);
+      tag(c2, a + ' cm', x0+Wp/2, yb+44, '#cfe4ff');
+      tag(c2, b + ' cm', x0-50, yb-H/2, '#cfe4ff');
+      tag(c2, '?', x0+Wp*0.55+56, yb-H*0.5, '#ffcc4d');
+    },
+    hint: 'a² + b² = c²，c 是斜边。', explain: a + '² + ' + b + '² = ' + (a*a+b*b) + '，c = √' + (a*a+b*b) + ' = ' + c + ' cm。' }, nq);
+}
+function gPythLeg(diff){
+  const tri = pick(diff === 0 ? [[3,4,5],[6,8,10]] : [[5,12,13],[8,15,17],[9,12,15]]);
+  const a = tri[0], b = tri[1], c = tri[2];
+  const H = 212, Wp = Math.min(330, a * H / b);
+  const x0 = 320 - Wp/2, yb = 316;
+  const pts = [[x0, yb],[x0+Wp, yb],[x0, yb-H]];
+  const nq = numQ(b, ' cm', [c-a, c+2, a+b, c*c-a*a, b+2]);
+  return mergeQ({ text: '这个直角三角形的另一条直角边是多少？',
+    draw: c2 => {
+      dClear(c2); drawPoly(c2, pts);
+      rightAngle(c2, [x0,yb], [x0+Wp,yb], [x0,yb-H], 18);
+      tag(c2, a + ' cm', x0+Wp/2, yb+44, '#cfe4ff');
+      tag(c2, c + ' cm', x0+Wp*0.55+56, yb-H*0.5, '#cfe4ff');
+      tag(c2, '?', x0-50, yb-H/2, '#ffcc4d');
+    },
+    hint: 'b² = c² − a²。', explain: c + '² − ' + a + '² = ' + (c*c-a*a) + '，b = √' + (c*c-a*a) + ' = ' + b + ' cm。' }, nq);
+}
+function gPythGrid(diff){
+  const pair = pick([[3,4],[4,3],[6,8],[8,6]]);
+  const a = pair[0], b = pair[1];
+  const g = 30, ox = 190, oy = 340;
+  const d = Math.hypot(a,b);
+  const nq = numQ(Math.round(d*100)/100, ' 格', [a+b, a*b, Math.abs(a-b), d+1, d*2]);
+  return mergeQ({ text: '网格上 A、B 两点之间的距离是多少格？',
+    draw: c => {
+      dClear(c);
+      for(let i=0;i<=9;i++){
+        c.strokeStyle = 'rgba(90,130,200,.22)'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(ox+i*g, oy-(9*g)); c.lineTo(ox+i*g, oy); c.stroke();
+        c.beginPath(); c.moveTo(ox, oy-i*g); c.lineTo(ox+9*g, oy-i*g); c.stroke();
+      }
+      const A = [ox+a*g, oy-b*g], B = [ox, oy];
+      dashLine(c, A[0], A[1], B[0], A[1], 'rgba(255,204,77,.45)');
+      dashLine(c, B[0], A[1], B[0], B[1], 'rgba(255,204,77,.45)');
+      c.beginPath(); c.moveTo(B[0],B[1]); c.lineTo(A[0],A[1]);
+      c.strokeStyle = '#7fc4ff'; c.lineWidth = 3.5; c.stroke();
+      [[A,'A'],[B,'B']].forEach(([p,t])=>{
+        c.beginPath(); c.arc(p[0],p[1],6,0,7); c.fillStyle = '#ffcc4d'; c.fill();
+        tag(c, t, p[0]-26, p[1]+22, '#ffcc4d');
+      });
+      tag(c, a + ' 格', (A[0]+B[0])/2, A[1]-24, '#cfe4ff');
+      tag(c, b + ' 格', B[0]-38, (A[1]+B[1])/2, '#cfe4ff');
+    },
+    hint: '横向差、纵向差当作两条直角边，求斜边。',
+    explain: '横向 ' + a + ' 格、纵向 ' + b + ' 格：' + a + '² + ' + b + '² = ' + (a*a+b*b) + '，距离 = ' + fx2(Math.sqrt(a*a+b*b)) + ' 格。' }, nq);
+}
+
+/* ---------------- 第 6 关 · 立体 ---------------- */
+function boxDraw(c, x, y, w, h, d, labels){
+  const dx = d*.55, dy = d*.45;
+  // 顶面
+  c.beginPath(); c.moveTo(x,y); c.lineTo(x+dx,y-dy); c.lineTo(x+w+dx,y-dy); c.lineTo(x+w,y); c.closePath();
+  c.fillStyle = 'rgba(120,190,255,.26)'; c.fill(); c.strokeStyle = '#7fc4ff'; c.lineWidth = 2.6; c.stroke();
+  // 侧面
+  c.beginPath(); c.moveTo(x+w,y); c.lineTo(x+w+dx,y-dy); c.lineTo(x+w+dx,y+h-dy); c.lineTo(x+w,y+h); c.closePath();
+  c.fillStyle = 'rgba(90,160,255,.12)'; c.fill(); c.stroke();
+  // 正面
+  c.beginPath(); c.rect(x,y,w,h); c.fillStyle = 'rgba(90,160,255,.18)'; c.fill(); c.stroke();
+  if(labels){
+    if(labels[0]) tag(c, labels[0], x+w/2, y+h+26, '#cfe4ff');
+    if(labels[1]) tag(c, labels[1], x-46, y+h/2, '#cfe4ff');
+    if(labels[2]) tag(c, labels[2], x+w+dx+40, y-dy-18, '#ffcc4d');
+  }
+}
+function gCubeVol(diff){
+  const a = diff === 0 ? pick([2,3]) : diff === 1 ? pick([4,5]) : pick([6,7,10]);
+  const nq = numQ(a*a*a, ' cm³', [a*a, a*6, a*a*6, a*3, a*a*a/2]);
+  return mergeQ({ text: '这个正方体的体积是多少？',
+    draw: c => { dClear(c); boxDraw(c, 230, 150, 170, 150, 70, [a+' cm', a+' cm', a+' cm']); },
+    hint: '体积 = 棱长 × 棱长 × 棱长。',
+    explain: 'V = ' + a + '³ = ' + a + '×' + a + '×' + a + ' = ' + (a*a*a) + ' cm³。' }, nq);
+}
+function gCubeSurf(diff){
+  const a = diff === 0 ? pick([2,3]) : diff === 1 ? pick([4,5]) : pick([6,8]);
+  const nq = numQ(6*a*a, ' cm²', [a*a, a*a*a, 4*a*a, 6*a, a*12]);
+  return mergeQ({ text: '这个正方体的表面积是多少？',
+    draw: c => { dClear(c); boxDraw(c, 230, 150, 170, 150, 70, [a+' cm', a+' cm', a+' cm']); },
+    hint: '正方体有 6 个一样的面，每个面是 a × a。',
+    explain: '每个面 ' + (a*a) + ' cm²，6 个面 = ' + (6*a*a) + ' cm²。' }, nq);
+}
+function gBoxVol(diff){
+  const a = diff === 0 ? pick([3,4]) : pick([5,6,8]);
+  const b = diff === 0 ? pick([2,3]) : pick([4,5,7]);
+  const h = diff === 0 ? pick([2,4]) : pick([3,6,9]);
+  const nq = numQ(a*b*h, ' cm³', [a+b+h, 2*(a*b+b*h+a*h), a*b, a*b*h/2, (a+b)*h]);
+  return mergeQ({ text: '这个长方体的体积是多少？',
+    draw: c => { dClear(c); boxDraw(c, 220, 150, 190, 150, 74, [a+' cm', h+' cm', b+' cm']); },
+    hint: '体积 = 长 × 宽 × 高。',
+    explain: 'V = ' + a + ' × ' + b + ' × ' + h + ' = ' + (a*b*h) + ' cm³。' }, nq);
+}
+function gCylVol(diff){
+  const r = diff === 0 ? pick([1,2]) : pick([2,3,5]);
+  const h = diff === 0 ? pick([3,5]) : pick([4,6,10]);
+  const nq = numQ(3.14*r*r*h, ' cm³', [3.14*r*h, 3.14*r*r, 3.14*2*r*h, 2*3.14*r*r*h]);
+  return mergeQ({ text: '这个圆柱的体积是多少？（π 取 3.14）',
+    draw: c => {
+      dClear(c);
+      const cx = 320, cy = 140, rx = 120, ry = 34;
+      c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 7); c.fillStyle='rgba(120,190,255,.26)'; c.fill();
+      c.strokeStyle='#7fc4ff'; c.lineWidth=2.6; c.stroke();
+      c.beginPath(); c.moveTo(cx-rx,cy); c.lineTo(cx-rx,cy+180); c.lineTo(cx+rx,cy+180); c.lineTo(cx+rx,cy);
+      c.strokeStyle='#7fc4ff'; c.stroke();
+      c.beginPath(); c.ellipse(cx, cy+180, rx, ry, 0, 0, Math.PI); c.stroke();
+      c.beginPath(); c.ellipse(cx, cy+180, rx, ry, 0, Math.PI, 0, true); c.setLineDash([7,6]);
+      c.strokeStyle='rgba(127,196,255,.45)'; c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+rx,cy); c.strokeStyle='#ffcc4d'; c.lineWidth=2.2; c.stroke();
+      tag(c, 'r = ' + r + ' cm', cx+70, cy-22, '#ffcc4d');
+      tag(c, 'h = ' + h + ' cm', cx+rx+46, cy+92, '#cfe4ff');
+    },
+    hint: '圆柱体积 = 底面积 × 高 = πr²h。',
+    explain: 'V = 3.14 × ' + r + '² × ' + h + ' = ' + fx2(3.14*r*r*h) + ' cm³。' }, nq);
+}
+
+/* ---------------- 第 7 关 · 斜率 ---------------- */
+function gSlope2pts(diff){
+  const x1 = rnd(0,2);
+  const run = pick([1,2,3,4]);
+  const rise = pick(diff === 0 ? [1,2,3] : [2,3,4,6]) * (Math.random()<.25 ? -1 : 1);
+  const y1 = rise < 0 ? rnd(2,4) : rnd(0,3);
+  const x2 = x1+run, y2 = y1+rise;
+  const xmax = Math.max(x2+1, 6), ymax = Math.max(y2+2, 7);
+  const P = plotMap(xmax, ymax);
+  const m = rise/run;
+  const nq = numQ(m, '', [run/rise, rise*run, -m, m+1, rise+run]);
+  return mergeQ({ text: '这条直线的斜率是多少？',
+    draw: c => {
+      dClear(c); drawPlot(c, P);
+      c.beginPath(); c.moveTo(P.X(x1),P.Y(y1)); c.lineTo(P.X(x2),P.Y(y2));
+      c.strokeStyle = '#7fc4ff'; c.lineWidth = 3.5; c.stroke();
+      plotPoint(c, P, x1, y1, '('+x1+','+y1+')');
+      plotPoint(c, P, x2, y2, '('+x2+','+y2+')');
+    },
+    hint: '斜率 = 上升 ÷ 前进 = (y₂ − y₁) ÷ (x₂ − x₁)。',
+    explain: '(' + y2 + ' − ' + y1 + ') ÷ (' + x2 + ' − ' + x1 + ') = ' + rise + ' ÷ ' + run + ' = ' + fx2(m) + '。' }, nq);
+}
+function gSlopeEq(diff){
+  const k = pick([2,3,5,-2,-3]);
+  const b = rnd(1,5);
+  const nq = numQ(k, '', [b, -k, k+b, k*b]);
+  return mergeQ({ text: '直线 y = ' + (k<0?'−'+Math.abs(k):k) + 'x + ' + b + ' 的斜率是多少？',
+    draw: c => { dClear(c); c.font='700 30px '+FONT; c.fillStyle='#7fc4ff'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText('y = ' + (k<0?'−'+Math.abs(k):k) + 'x + ' + b, 320, 198);
+      c.font='500 17px '+FONT; c.fillStyle='#6d8ab5'; c.fillText('斜率 = x 前面的那个数', 320, 258); },
+    hint: 'y = kx + b 里，k 就是斜率。', explain: 'x 前面的系数 ' + k + ' 就是斜率。' }, nq);
+}
+function gSlopeRate(diff){
+  const t = pick([2,3,4,5]);
+  const v = pick(diff === 0 ? [40,60] : [45,72,90,110]);
+  const s = v*t;
+  const nq = numQ(v, ' 千米/小时', [s, s/t + 5, v*2, v/2, t]);
+  return { text: '一辆车 ' + t + ' 小时跑了 ' + s + ' 千米，它的平均速度是多少？',
+    draw: c => { dClear(c);
+      c.font='700 26px '+FONT; c.fillStyle='#7fc4ff'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText(t + ' 小时  →  ' + s + ' 千米', 320, 168);
+      c.font='500 17px '+FONT; c.fillStyle='#6d8ab5'; c.fillText('平均速度 = 路程 ÷ 时间', 320, 222);
+      tag(c, '？千米/小时', 320, 292, '#ffcc4d'); },
+    ans: nq.ans, wrongs: nq.wrongs, hint: '速度就是「路程随时间变化的快慢」，也就是斜率。',
+    explain: '路程 ÷ 时间 = ' + s + ' ÷ ' + t + ' = ' + v + ' 千米/小时。' };
+}
+function gSlopeHoriz(diff){
+  const y0 = rnd(2,6), x1 = 1, x2 = 5;
+  const P = plotMap(6, 8);
+  return { text: '图中这条水平直线的斜率是多少？',
+    draw: c => { dClear(c); drawPlot(c, P);
+      c.beginPath(); c.moveTo(P.X(x1),P.Y(y0)); c.lineTo(P.X(x2),P.Y(y0));
+      c.strokeStyle='#7fc4ff'; c.lineWidth=3.5; c.stroke();
+      plotPoint(c, P, x1, y0, '('+x1+','+y0+')');
+      plotPoint(c, P, x2, y0, '('+x2+','+y0+')'); },
+    ans: '0', wrongs: ['1', String(y0), '无法确定', String(y0/x2)],
+    hint: '高度一直没变，上升量是 0。', explain: '水平线上升 0，斜率 = 0 ÷ 路程 = 0。' };
+}
+
+/* ---------------- 第 8 关 · 导数 ---------------- */
+function gDerivSq(diff){
+  const a = diff === 0 ? pick([1,2]) : pick([2,3,4]);
+  const m = 2*a, y0 = a*a;
+  const xmax = 5, ymax = Math.max(10, y0+6);
+  const P = plotMap(xmax, ymax);
+  const xs = (y0 - m*a), xb = xmax * .9;
+  const nq = numQ(m, '', [a, a*a, 2*a*a, m+2, m/2]);
+  return mergeQ({ text: '曲线 y = x² 在 x = ' + a + ' 处，切线的斜率是多少？',
+    draw: c => {
+      dClear(c); drawPlot(c, P);
+      plotCurve(c, P, u => u*u, xmax);
+      // 切线
+      const x1 = Math.max(0, a - 1.6), x2 = Math.min(xmax, a + 1.6);
+      c.beginPath(); c.moveTo(P.X(x1), P.Y(y0 + m*(x1-a))); c.lineTo(P.X(x2), P.Y(y0 + m*(x2-a)));
+      c.strokeStyle = '#ffcc4d'; c.lineWidth = 3; c.stroke();
+      plotPoint(c, P, a, y0, '(' + a + ',' + y0 + ')');
+      tag(c, 'y = x²', 520, 80, '#7fc4ff');
+    },
+    hint: 'y = x² 的导数是 2x，把 x = ' + a + ' 代进去。',
+    explain: 'y = x² 的导数是 2x。x = ' + a + ' 时，斜率 = 2 × ' + a + ' = ' + m + '。' }, nq);
+}
+function gDerivCube(diff){
+  const a = diff === 0 ? 1 : pick([1,2]);
+  const m = 3*a*a, y0 = a*a*a;
+  const xmax = 4, ymax = 30;
+  const P = plotMap(xmax, ymax);
+  const nq = numQ(m, '', [a*a, 3*a, a*a*a, m+3]);
+  return mergeQ({ text: '曲线 y = x³ 在 x = ' + a + ' 处，切线的斜率是多少？',
+    draw: c => {
+      dClear(c); drawPlot(c, P);
+      plotCurve(c, P, u => u*u*u, xmax);
+      const x1 = Math.max(0, a-1), x2 = Math.min(xmax, a+1);
+      c.beginPath(); c.moveTo(P.X(x1), P.Y(y0 + m*(x1-a))); c.lineTo(P.X(x2), P.Y(y0 + m*(x2-a)));
+      c.strokeStyle='#ffcc4d'; c.lineWidth=3; c.stroke();
+      plotPoint(c, P, a, y0, '('+a+','+y0+')');
+      tag(c, 'y = x³', 520, 74, '#7fc4ff');
+    },
+    hint: 'y = x³ 的导数是 3x²。',
+    explain: 'y = x³ 的导数是 3x²。x = ' + a + ' 时，斜率 = 3 × ' + a + '² = ' + m + '。' }, nq);
+}
+function gDeriv2Sq(diff){
+  const a = 2, m = 8, y0 = 8;
+  const P = plotMap(4, 14);
+  const nq = numQ(m, '', [4, 2, 16, 6]);
+  return mergeQ({ text: '曲线 y = 2x² 在 x = 2 处，切线的斜率是多少？',
+    draw: c => {
+      dClear(c); drawPlot(c, P);
+      plotCurve(c, P, u => 2*u*u, 4);
+      const x1 = .4, x2 = 3.2;
+      c.beginPath(); c.moveTo(P.X(x1), P.Y(y0 + m*(x1-a))); c.lineTo(P.X(x2), P.Y(y0 + m*(x2-a)));
+      c.strokeStyle='#ffcc4d'; c.lineWidth=3; c.stroke();
+      plotPoint(c, P, a, y0, '(2,8)');
+      tag(c, 'y = 2x²', 520, 74, '#7fc4ff');
+    },
+    hint: 'y = 2x² 的导数是 4x。',
+    explain: 'y = 2x² 的导数是 4x。x = 2 时，斜率 = 4 × 2 = 8。' }, nq);
+}
+function gDerivLine(diff){
+  const k = pick([3,5,7]), b = rnd(1,4);
+  const P = plotMap(5, 12);
+  const nq = numQ(k, '', [b, k+b, k*b, -k]);
+  return mergeQ({ text: '直线 y = ' + k + 'x + ' + b + ' 上任意一点的切线斜率是多少？',
+    draw: c => { dClear(c); drawPlot(c, P);
+      c.beginPath(); c.moveTo(P.X(0),P.Y(b)); c.lineTo(P.X(4),P.Y(k*4+b));
+      c.strokeStyle='#7fc4ff'; c.lineWidth=3.5; c.stroke();
+      plotPoint(c, P, 1, k+b, '(1,'+(k+b)+')');
+      tag(c, 'y = ' + k + 'x + ' + b, 500, 70, '#7fc4ff'); },
+    hint: '直线处处一样陡，斜率就是 x 前面的系数。',
+    explain: '直线的斜率处处相等，都是 ' + k + '。' }, nq);
+}
+function gDerivVertex(diff){
+  const P = plotMap(6, 10);
+  const nq = numQ(2, '', [1, 3, 4, 0]);
+  return mergeQ({ text: '曲线 y = x² − 4x + 3 的最低点（顶点）在 x 等于多少？',
+    draw: c => { dClear(c); drawPlot(c, P);
+      plotCurve(c, P, u => u*u - 4*u + 3, 5.4);
+      plotPoint(c, P, 2, -1, '(2,−1)');
+      c.beginPath(); c.moveTo(P.X(1.1), P.Y(-1)); c.lineTo(P.X(3.5), P.Y(-1));
+      c.strokeStyle='#ffcc4d'; c.lineWidth=2.6; c.stroke();
+      tag(c, '顶点处切线是水平的（斜率 0）', 320, 372, '#ffcc4d'); },
+    hint: '顶点处切线水平，斜率 = 0；导数 2x − 4 = 0 时 x = ?',
+    explain: '导数是 2x − 4，让它等于 0：2x = 4，x = 2。所以顶点在 x = 2。' }, nq);
+}
+
+/* ---------------- 第 9 关 · 积分 ---------------- */
+function shadeArea(c, P, fn, a, b){
+  c.beginPath();
+  c.moveTo(P.X(a), P.Y(0));
+  const N = 60;
+  for(let i=0;i<=N;i++){ const u = a + (b-a)*i/N; c.lineTo(P.X(u), P.Y(fn(u))); }
+  c.lineTo(P.X(b), P.Y(0));
+  c.closePath();
+  c.fillStyle = 'rgba(255,204,77,.22)'; c.fill();
+  c.strokeStyle = 'rgba(255,204,77,.55)'; c.lineWidth = 1.6; c.stroke();
+}
+function gIntConst(diff){
+  const k = pick([2,3,4]), b = pick([3,4,5]);
+  const P = plotMap(b+1, k+3);
+  const nq = numQ(k*b, '', [k+b, k*b/2, k*b+b, k+b*2]);
+  return mergeQ({ text: '图中阴影部分（y = ' + k + ' 下方，0 ≤ x ≤ ' + b + '）的面积是多少？',
+    draw: c => { dClear(c); drawPlot(c, P);
+      shadeArea(c, P, () => k, 0, b);
+      c.beginPath(); c.moveTo(P.X(0),P.Y(k)); c.lineTo(P.X(b),P.Y(k));
+      c.strokeStyle='#7fc4ff'; c.lineWidth=3; c.stroke();
+      tag(c, 'y = ' + k, 540, 66, '#7fc4ff'); },
+    hint: '高度不变时，面积 = 高 × 底，是个长方形。',
+    explain: '面积 = ' + k + ' × ' + b + ' = ' + (k*b) + '。积分就是求曲线下的面积。' }, nq);
+}
+function gIntLinear(diff){
+  const k = pick(diff === 0 ? [1] : [1,2]);
+  const b = pick([2,3,4]);
+  const area = k*b*b/2;
+  const P = plotMap(b+1, k*b+2);
+  const nq = numQ(area, '', [k*b, k*b*b, k*b/2, k*b+ b]);
+  return mergeQ({ text: '图中阴影部分（y = ' + (k===1?'x':k+'x') + ' 下方，0 ≤ x ≤ ' + b + '）的面积是多少？',
+    draw: c => { dClear(c); drawPlot(c, P);
+      shadeArea(c, P, u => k*u, 0, b);
+      plotCurve(c, P, u => k*u, b+1.2);
+      tag(c, 'y = ' + (k===1?'x':k+'x'), 530, 62, '#7fc4ff'); },
+    hint: '阴影是一个三角形：底 × 高 ÷ 2。',
+    explain: '底 ' + b + '、高 ' + (k*b) + '，三角形面积 = ' + b + ' × ' + (k*b) + ' ÷ 2 = ' + fx2(area) + '。' }, nq);
+}
+function gIntPlus(diff){
+  const b = 2;
+  const P = plotMap(4, 5);
+  const nq = numQ(4, '', [3, 6, 2, 5]);
+  return mergeQ({ text: '图中阴影部分（y = x + 1 下方，0 ≤ x ≤ 2）的面积是多少？',
+    draw: c => { dClear(c); drawPlot(c, P);
+      shadeArea(c, P, u => u+1, 0, b);
+      plotCurve(c, P, u => u+1, 4);
+      tag(c, 'y = x + 1', 520, 74, '#7fc4ff'); },
+    hint: '分成一个三角形（y = x）和一个长方形（y = 1）。',
+    explain: '三角形 2×2÷2 = 2，长方形 1×2 = 2，合起来 4。' }, nq);
+}
+function gIntBig(diff){
+  const k = pick([2,3]), b = pick([4,5]);
+  const area = k*b;
+  const P = plotMap(b+1, k+3);
+  const nq = numQ(area, '', [k*b/2, k+b, k*b+b, k*b*2]);
+  return mergeQ({ text: '图中阴影部分（y = ' + k + ' 下方，0 ≤ x ≤ ' + b + '）的面积是多少？',
+    draw: c => { dClear(c); drawPlot(c, P);
+      shadeArea(c, P, () => k, 0, b);
+      c.beginPath(); c.moveTo(P.X(0),P.Y(k)); c.lineTo(P.X(b),P.Y(k));
+      c.strokeStyle='#7fc4ff'; c.lineWidth=3; c.stroke(); },
+    hint: '长方形面积 = 高 × 宽。',
+    explain: '面积 = ' + k + ' × ' + b + ' = ' + area + '。' }, nq);
+}
+
+/* ---------------- 关卡表 ---------------- */
+const LEVELS = [
+  { name:'图形之门', tag:'认识图形和角', mon:'slime',
+    tip:'先看清一个图形有几条边、几个角。', ex:'三角形有 3 条边、3 个角；正方形的 4 个角都是直角。',
+    gen:[gSides, gName, gAngle, gParallel, gSymmetry] },
+  { name:'周长小径', tag:'绕图形走一圈', mon:'slime',
+    tip:'周长 = 沿着图形的边绕一整圈的长度。', ex:'长 5 cm、宽 3 cm 的长方形：周长 =（5 + 3）× 2 = 16 cm。',
+    gen:[gRectPeri, gSquarePeri, gTriPeri, gLPeri] },
+  { name:'面积森林', tag:'图形占多大地方', mon:'bat',
+    tip:'面积看的是「里面」有多大，单位带平方（cm²）。', ex:'三角形面积 = 底 × 高 ÷ 2；平行四边形面积 = 底 × 高。',
+    gen:[gRectArea, gTriArea, gParaArea, gTrapArea] },
+  { name:'圆的圣殿', tag:'π = 3.14', mon:'bat',
+    tip:'圆里只有一条关键线段：半径 r。', ex:'r = 2 时：周长 = 2 × 3.14 × 2 = 12.56 cm；面积 = 3.14 × 2² = 12.56 cm²。',
+    gen:[gCirclePeri, gCircleArea, gCircleDia, gSemiPeri] },
+  { name:'勾股高塔', tag:'a² + b² = c²', mon:'ghost',
+    tip:'c 是直角对面的那条斜边，永远最长。', ex:'两条直角边 3 和 4：3² + 4² = 9 + 16 = 25，斜边 = 5。',
+    gen:[gPythHyp, gPythLeg, gPythGrid] },
+  { name:'立体深渊', tag:'体积和表面积', mon:'ghost',
+    tip:'体积带立方（cm³），表面积带平方（cm²）。', ex:'棱长 3 的正方体：体积 3³ = 27 cm³，表面积 6 × 9 = 54 cm²。',
+    gen:[gCubeVol, gCubeSurf, gBoxVol, gCylVol] },
+  { name:'斜率山道', tag:'陡不陡，就是斜率', mon:'golem',
+    tip:'斜率 = 上升 ÷ 前进。上升为 0 就是水平线，斜率 0。', ex:'从 (0,0) 到 (4,8)：上升 8、前进 4，斜率 = 8 ÷ 4 = 2。',
+    gen:[gSlope2pts, gSlopeEq, gSlopeRate, gSlopeHoriz] },
+  { name:'切线之刃', tag:'导数 = 切线斜率', mon:'golem',
+    tip:'曲线上每一点都有自己的斜率，这个斜率叫「导数」。', ex:'y = x² 的导数是 2x：x = 3 时，切线斜率 = 6。',
+    gen:[gDerivSq, gDerivLine, gDerivCube, gDeriv2Sq, gDerivVertex] },
+  { name:'积分之海', tag:'积分 = 曲线下的面积', mon:'beast',
+    tip:'求曲线和 x 轴围出来的那块面积，就是这个函数的积分。', ex:'y = 2x 从 0 到 3：三角形底 3、高 6，面积 = 9。',
+    gen:[gIntConst, gIntLinear, gIntPlus, gIntBig] },
+  { name:'微积分之王', tag:'全部混在一起', mon:'beast',
+    tip:'最后一战：几何和微积分全都会出现。', ex:'先看清图形，再想公式；不确定就慢慢算。',
+    gen:[gSides, gName, gAngle, gRectPeri, gTriPeri, gRectArea, gTriArea, gParaArea,
+         gCirclePeri, gCircleArea, gPythHyp, gCubeVol, gBoxVol, gSlope2pts, gSlopeEq,
+         gDerivSq, gDerivLine, gIntConst, gIntLinear] }
+];
+
+const TIERS = [
+  { name:'轻松', sub:'3 个选项 · 5 颗心 · 有提示', opts:3, hearts:5, hint:true },
+  { name:'标准', sub:'4 个选项 · 4 颗心', opts:4, hearts:4, hint:false },
+  { name:'挑战', sub:'4 个选项 · 3 颗心 · 数字更大', opts:4, hearts:3, hint:false }
+];
+const QPL = 6;            // 每关题数
+const TOTAL_STARS = LEVELS.length * 3;
+
+/* =====================================================================
+   状态
+   ===================================================================== */
+const S = {
+  scene:'boot', tier:1, level:0, qi:0,
+  hearts:4, maxHearts:4, score:0, combo:0, bestCombo:0,
+  levelCorrect:0, levelTotal:0, totalCorrect:0, totalAnswered:0,
+  stars:0, pool:[], current:null, locked:false,
+  missQueue:[], levelMisses:[], allMisses:[], best:0, maxLevel:0
+};
+const GF = {
+  controls:{ start:['Enter',' '], action:['1','2','3','4'], move:[] },
+  state:{ scene:'boot', score:0, hearts:0, combo:0 },
+  fps:0, events:[]
+};
+window.__gameforge = GF;
+function emit(type, extra){
+  const e = { type, t: Date.now() };
+  if(extra) for(const k in extra) e[k] = extra[k];
+  GF.events.push(e);
+}
+function setScene(s){
+  S.scene = s; GF.state.scene = s;
+}
+function syncGF(){
+  GF.state.score = S.score; GF.state.hearts = S.hearts; GF.state.combo = S.combo;
+}
+
+/* ---------- 存档 ---------- */
+function loadSave(){
+  try{
+    S.best = +(localStorage.getItem('sx_best') || 0);
+    S.maxLevel = Math.min(LEVELS.length-1, +(localStorage.getItem('sx_max') || 0));
+    S.stars = +(localStorage.getItem('sx_stars') || 0);
+  }catch(e){}
+}
+function saveProgress(){
+  try{
+    localStorage.setItem('sx_max', String(S.maxLevel));
+    localStorage.setItem('sx_stars', String(S.stars));
+    if(S.score > S.best) localStorage.setItem('sx_best', String(S.score));
+  }catch(e){}
+}
+
+/* =====================================================================
+   DOM
+   ===================================================================== */
+const dcv = $('diagram'), dctx = dcv.getContext('2d');
+const rib = $('ribbon'), rctx = rib.getContext('2d');
+const answersEl = $('answers'), qtextEl = $('qtext'), explainEl = $('explain');
+
+let DPR = 1;
+function fitDiagram(){
+  const box = $('dcard').getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(box.width * DPR));
+  const h = Math.max(1, Math.round(box.height * DPR));
+  if(dcv.width !== w || dcv.height !== h){ dcv.width = w; dcv.height = h; }
+  drawDiagram();
+}
+function drawDiagram(){
+  if(!S.current || !S.current.draw) return;
+  const w = dcv.width, h = dcv.height;
+  dctx.setTransform(1,0,0,1,0,0);
+  dctx.clearRect(0,0,w,h);
+  const s = Math.min(w/DW, h/DH);
+  const ox = (w - DW*s)/2, oy = (h - DH*s)/2;
+  dctx.setTransform(s,0,0,s,ox,oy);
+  dctx.save();
+  try{ S.current.draw(dctx); }catch(e){ console.error(e); }
+  dctx.restore();
+}
+window.addEventListener('resize', () => { fitDiagram(); });
+if(window.ResizeObserver){ new ResizeObserver(() => fitDiagram()).observe($('dcard')); }
+
+/* ---------- 战斗条 ---------- */
+const AN = { t0:0, mode:'', heroDX:0, monDX:0, flash:0, slash:0, shake:0, pop:null, popT:0 };
+function drawRibbon(now){
+  const rect = rib.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(rect.width * dpr));
+  const h = Math.max(1, Math.round(rect.height * dpr));
+  if(rib.width !== w || rib.height !== h){ rib.width = w; rib.height = h; }
+  const c = rctx;
+  c.setTransform(dpr,0,0,dpr,0,0);
+  const W = rect.width, H = rect.height;
+  c.clearRect(0,0,W,H);
+  const g = c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0a1428'); g.addColorStop(1,'#0c1830');
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+  c.fillStyle = '#182a4d'; c.fillRect(0, H-4, W, 2);
+
+  const size = Math.min(76, H - 14);
+  const gy = H - 8;
+
+  // 英雄（朝右）
+  const heroImg = IMG.hero;
+  if(heroImg && heroImg.complete && heroImg.naturalWidth){
+    const bob = Math.sin(now/620) * 1.6;
+    drawFrame(c, heroImg, 12, 26 + AN.heroDX, gy - size + bob, size, false);
+  }
+  // 怪物（朝左，镜像）
+  const monImg = IMG[S.current ? S.current.mon : 'slime'] || IMG.slime;
+  if(monImg && monImg.complete && monImg.naturalWidth){
+    const bob = Math.sin(now/500 + 1.4) * 2;
+    const x = W - 26 - size + AN.monDX;
+    if(AN.flash > 0){
+      c.save(); c.globalAlpha = AN.flash * .8;
+      drawFrame(c, monImg, 0, x, gy - size + bob, size, true);
+      c.globalCompositeOperation = 'lighter';
+      drawFrame(c, monImg, 0, x, gy - size + bob, size, true);
+      c.restore();
+    } else {
+      drawFrame(c, monImg, 0, x, gy - size + bob, size, true);
+    }
+  }
+  // 斩击
+  if(AN.slash > 0){
+    const cx = W - 26 - size*0.9, cy = H/2 - 6;
+    c.save(); c.globalAlpha = AN.slash;
+    c.strokeStyle = '#ffcc4d'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.arc(cx, cy, size*0.55, -0.9, 0.9); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2;
+    c.beginPath(); c.arc(cx, cy, size*0.55, -0.75, 0.75); c.stroke();
+    c.restore();
+  }
+  // 血量条
+  if(S.current && S.current.mon){
+    const bw = Math.min(300, W*0.42), bx = (W-bw)/2, by = 16;
+    const hp = Math.max(0, QPL - S.qi);
+    c.fillStyle = '#0b1428'; rr(c, bx, by, bw, 10, 5); c.fill();
+    c.strokeStyle = '#22345c'; c.lineWidth = 1; c.stroke();
+    const frac = hp / QPL;
+    const gg = c.createLinearGradient(bx,0,bx+bw,0);
+    gg.addColorStop(0,'#ff5d7a'); gg.addColorStop(1,'#ffb36b');
+    c.fillStyle = gg; rr(c, bx+1, by+1, Math.max(0,(bw-2)*frac), 8, 4); c.fill();
+    c.font = '600 11px ' + FONT; c.fillStyle = '#8ea6cc'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText((S.current.monName || '怪物') + '  ' + hp + ' / ' + QPL, W/2, by + 30);
+  }
+  // 伤害飘字
+  if(AN.pop && now - AN.popT < 900){
+    const p = (now - AN.popT)/900;
+    c.save(); c.globalAlpha = 1 - p*p;
+    c.font = '900 ' + (22 + p*10) + 'px ' + FONT;
+    c.fillStyle = AN.popColor || '#ffcc4d'; c.textAlign = 'center';
+    c.fillText(AN.pop, W - 100, H*0.42 - p*26);
+    c.restore();
+  }
+}
+function drawFrame(c, img, frame, x, y, size, flip){
+  const cols = 6, fw = 16, fh = 16;
+  const sx = (frame % cols) * fw, sy = ((frame / cols) | 0) * fh;
+  c.imageSmoothingEnabled = false;
+  c.save();
+  if(flip){ c.translate(x + size, y); c.scale(-1,1); c.drawImage(img, sx, sy, fw, fh, 0, 0, size, size); }
+  else c.drawImage(img, sx, sy, fw, fh, x, y, size, size);
+  c.restore();
+}
+function playHit(){
+  AN.t0 = performance.now(); AN.mode = 'hit'; AN.slash = 1; AN.flash = 1;
+  AN.pop = '−1'; AN.popT = AN.t0; AN.popColor = '#ffcc4d';
+  SFX.play('whoosh', .35); setTimeout(() => SFX.play('hit', .5), 90);
+}
+function playHurt(){
+  AN.t0 = performance.now(); AN.mode = 'hurt';
+  AN.pop = '−1 ♥'; AN.popT = AN.t0; AN.popColor = '#ff5d7a';
+  SFX.play('hurt', .55);
+}
+
+/* =====================================================================
+   游戏流程
+   ===================================================================== */
+function showScreen(id){
+  ['scrMenu','scrIntro','scrClear','scrWin','scrOver'].forEach(k => { $(k).hidden = (k !== id); });
+  if(!id) ['scrMenu','scrIntro','scrClear','scrWin','scrOver'].forEach(k => { $(k).hidden = true; });
+}
+function hideScreens(){ showScreen(null); }
+
+function renderHUD(){
+  const L = LEVELS[S.level];
+  $('lvName').textContent = '第 ' + (S.level+1) + ' 关 · ' + L.name;
+  $('qNum').textContent = Math.min(S.qi+1, QPL) + ' / ' + QPL;
+  $('score').textContent = S.score;
+  $('barFill').style.width = (S.qi / QPL * 100) + '%';
+  let hs = '';
+  for(let i=0;i<Math.max(S.maxHearts, S.hearts);i++){
+    hs += i < S.hearts ? '<span class="hp-on">♥</span>' : '<span class="hp-off">♡</span>';
+  }
+  $('hearts').innerHTML = hs;
+  syncGF();
+}
+
+function buildMenu(){
+  const tw = $('tiers'); tw.innerHTML = '';
+  TIERS.forEach((t,i) => {
+    const b = document.createElement('button');
+    b.className = 'tier' + (i === S.tier ? ' on' : '');
+    b.innerHTML = t.name + '<small>' + t.sub + '</small>';
+    b.onclick = () => { SFX.play('click', .4); S.tier = i; buildMenu(); };
+    tw.appendChild(b);
+  });
+  const lw = $('levelChips'); lw.innerHTML = '';
+  for(let i=0;i<LEVELS.length;i++){
+    const b = document.createElement('button');
+    b.className = 'lv' + (i <= S.maxLevel ? ' open' : '') + (i === S.level ? ' cur' : '');
+    b.textContent = i+1;
+    b.title = LEVELS[i].name;
+    if(i <= S.maxLevel) b.onclick = () => { SFX.play('click', .4); S.level = i; buildMenu(); };
+    lw.appendChild(b);
+  }
+  $('startBtn').innerHTML = '开始冒险<span class="k">第 ' + (S.level+1) + ' 关</span>';
+}
+
+function startGame(){
+  hideScreens();
+  S.score = 0; S.combo = 0; S.bestCombo = 0; S.totalCorrect = 0; S.totalAnswered = 0;
+  S.allMisses = []; S.stars = 0;
+  BGM.start();
+  BGM.setBoss(LEVELS[S.level].mon === 'beast' && S.level === LEVELS.length-1);
+  openIntro();
+}
+
+let introTimer = null, clearTimer = null;
+function openIntro(){
+  setScene('intro');
+  clearTimeout(introTimer);
+  const L = LEVELS[S.level], T = TIERS[S.tier];
+  $('introTag').textContent = '第 ' + (S.level+1) + ' 关 / ' + LEVELS.length;
+  $('introName').textContent = L.name;
+  $('introTip').textContent = L.tag + ' · ' + L.tip;
+  $('introEx').textContent = L.ex;
+  $('introMeta').textContent = '本关 ' + QPL + ' 题 · 生命 ' + T.hearts + ' · ' + T.name + '模式';
+  showScreen('scrIntro');
+  let n = 3;
+  $('introCd').textContent = n + ' 秒后自动开始';
+  introTimer = setInterval(() => {
+    n--;
+    if(n <= 0){ clearInterval(introTimer); $('introCd').textContent = '开始！'; beginLevel(); }
+    else $('introCd').textContent = n + ' 秒后自动开始';
+  }, 1000);
+}
+
+function beginLevel(){
+  clearTimeout(introTimer); clearInterval(introTimer);
+  const L = LEVELS[S.level], T = TIERS[S.tier];
+  S.hearts = T.hearts; S.maxHearts = T.hearts;
+  S.qi = 0; S.levelCorrect = 0; S.levelTotal = 0; S.levelMisses = [];
+  S.pool = []; S.missQueue = []; S.locked = false;
+  hideScreens();
+  setScene('playing');
+  emit('level_start', { level: S.level + 1 });
+  renderHUD();
+  nextQuestion();
+}
+
+function diffNow(){ return Math.min(2, S.tier === 0 ? 0 : S.tier === 1 ? 1 : 2); }
+
+function nextQuestion(){
+  if(S.qi >= QPL){ levelClear(); return; }
+  const L = LEVELS[S.level];
+  let q = null;
+  // 错题优先（约 1/3）
+  if(S.missQueue.length && Math.random() < .34){
+    q = S.missQueue.shift();
+  }
+  if(!q){
+    if(!S.pool.length) S.pool = shuffle(L.gen.slice());
+    const gen = S.pool.pop();
+    try{ q = gen(diffNow()); }catch(e){ console.error(e); q = gSides(0); }
+  }
+  prepare(q);
+  q.mon = L.mon;
+  q.monName = {slime:'史莱姆', bat:'蝙蝠', ghost:'幽灵', golem:'魔像', beast:'数学兽'}[L.mon] || '怪物';
+  S.current = q;
+  S.locked = false;
+
+  qtextEl.innerHTML = '<span>' + q.text + '</span>';
+  if(TIERS[S.tier].hint && q.hint){
+    const b = document.createElement('button');
+    b.id = 'hintBtn'; b.textContent = '💡 提示';
+    b.onclick = () => { explainEl.textContent = '💡 ' + q.hint; explainEl.className = ''; SFX.play('click', .4); };
+    qtextEl.appendChild(b);
+  }
+  explainEl.textContent = '';
+  explainEl.className = '';
+  answersEl.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'ans';
+    b.innerHTML = '<b>' + 'ABCD'[i] + '</b><span>' + opt + '</span>';
+    b.onclick = () => answer(i);
+    answersEl.appendChild(b);
+  });
+  renderHUD();
+  fitDiagram();
+  drawDiagram();
+}
+
+function prepare(q){
+  const need = TIERS[S.tier].opts;
+  const opts = [q.ans];
+  for(const w of q.wrongs){
+    if(opts.length >= need) break;
+    if(!opts.includes(w)) opts.push(w);
+  }
+  shuffle(opts);
+  q.opts = opts;
+  q.correct = opts.indexOf(q.ans);
+}
+
+function answer(i){
+  if(S.locked || S.scene !== 'playing' || !S.current) return;
+  S.locked = true;
+  const q = S.current;
+  S.levelTotal++; S.totalAnswered++;
+  const btns = [...answersEl.children];
+  btns.forEach(b => b.disabled = true);
+  const ok = i === q.correct;
+
+  if(ok){
+    S.combo++; S.levelCorrect++; S.totalCorrect++;
+    if(S.combo > S.bestCombo) S.bestCombo = S.combo;
+    const mult = S.combo >= 10 ? 3 : S.combo >= 5 ? 2 : S.combo >= 3 ? 1.5 : 1;
+    const gain = Math.round(100 * mult);
+    S.score += gain;
+    btns[i].classList.add('ok');
+    explainEl.className = 'good';
+    explainEl.textContent = '✓ 正确 +' + gain + '　' + q.explain;
+    playHit();
+    SFX.play('coin', .3);
+    emit('answer', { correct: true, level: S.level+1, qi: S.qi+1 });
+  } else {
+    S.combo = 0; S.hearts--;
+    btns[i].classList.add('no');
+    btns[q.correct].classList.add('ok');
+    explainEl.className = 'bad';
+    explainEl.textContent = '✗ 正确答案：' + q.ans + '　' + q.explain;
+    playHurt();
+    S.levelMisses.push({ text: q.text, your: q.opts[i], right: q.ans, explain: q.explain });
+    S.allMisses.push(S.levelMisses[S.levelMisses.length-1]);
+    S.missQueue.push(q);
+    if(S.missQueue.length > 4) S.missQueue.shift();
+    emit('answer', { correct: false, level: S.level+1, qi: S.qi+1 });
+  }
+  renderHUD();
+  S.qi++;
+  const wait = ok ? 1100 : 2400;
+  setTimeout(() => {
+    if(S.hearts <= 0){ gameOver(); return; }
+    if(S.qi >= QPL){ levelClear(); return; }
+    nextQuestion();
+  }, wait);
+}
+
+function levelClear(){
+  setScene('level_clear');
+  const acc = S.levelTotal ? S.levelCorrect / S.levelTotal : 0;
+  const stars = acc >= 1 ? 3 : acc >= .8 ? 2 : 1;
+  S.stars += stars;
+  const bonus = stars * 150;
+  S.score += bonus;
+  if(S.level + 1 > S.maxLevel) S.maxLevel = Math.min(LEVELS.length-1, S.level+1);
+  saveProgress();
+  emit('level_clear', { level: S.level+1, stars, accuracy: Math.round(acc*100) });
+
+  $('clearTag').textContent = '第 ' + (S.level+1) + ' 关 · ' + LEVELS[S.level].name + ' 通关';
+  $('clearStars').innerHTML = [0,1,2].map(i => i < stars ? '<span class="s">★</span>' : '★').join('');
+  $('clearAcc').textContent = Math.round(acc*100) + '%';
+  $('clearScore').textContent = S.score;
+  $('clearCombo').textContent = S.bestCombo;
+  renderMissBox($('clearMiss'), S.levelMisses);
+  showScreen('scrClear');
+  SFX.play('power', .5);
+  renderHUD();
+
+  const last = S.level >= LEVELS.length - 1;
+  $('nextBtn').innerHTML = (last ? '查看战绩' : '下一关') + '<span class="k">Enter</span>';
+  let n = 6;
+  $('clearCd').textContent = n + ' 秒后自动继续';
+  clearInterval(clearTimer);
+  clearTimer = setInterval(() => {
+    n--;
+    if(n <= 0){ clearInterval(clearTimer); advance(); }
+    else $('clearCd').textContent = n + ' 秒后自动继续';
+  }, 1000);
+}
+
+function advance(){
+  clearInterval(clearTimer);
+  if(S.level >= LEVELS.length - 1){ gameWin(); return; }
+  S.level++;
+  if(S.level === LEVELS.length - 1){ BGM.setBoss(true); }
+  openIntro();
+}
+
+function gameWin(){
+  setScene('win');
+  saveProgress();
+  const acc = S.totalAnswered ? S.totalCorrect / S.totalAnswered : 0;
+  if(S.score > S.best){ S.best = S.score; saveProgress(); }
+  $('winAcc').textContent = Math.round(acc*100) + '%';
+  $('winScore').textContent = S.score;
+  $('winBest').textContent = S.best;
+  $('winStar').textContent = S.stars + ' / ' + TOTAL_STARS;
+  $('winStars').innerHTML = [0,1,2].map(i => i < Math.round(S.stars/TOTAL_STARS*3) ? '<span class="s">★</span>' : '★').join('');
+  renderMissBox($('winMiss'), S.allMisses);
+  showScreen('scrWin');
+  SFX.play('power', .6);
+  emit('win', { score: S.score });
+}
+
+function gameOver(){
+  setScene('over');
+  const acc = S.levelTotal ? S.levelCorrect / S.levelTotal : 0;
+  $('overAcc').textContent = Math.round(acc*100) + '%';
+  $('overScore').textContent = S.score;
+  renderMissBox($('overMiss'), S.levelMisses);
+  showScreen('scrOver');
+  emit('death', { level: S.level+1 });
+}
+
+function renderMissBox(el, list){
+  if(!list || !list.length){ el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  let html = '<h4>错题本 · ' + list.length + ' 题</h4>';
+  list.slice(-6).forEach(m => {
+    html += '<div class="missItem">' + m.text + '<br>你选了 <em>' + m.your + '</em> · 正确 <strong>' + m.right + '</strong>' +
+      '<br><span style="color:#6d8ab5">' + m.explain + '</span></div>';
+  });
+  el.innerHTML = html;
+}
+
+/* =====================================================================
+   输入
+   ===================================================================== */
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if(k === 'Enter' || k === ' '){
+    if(S.scene === 'menu'){ e.preventDefault(); startGame(); return; }
+    if(S.scene === 'intro'){ e.preventDefault(); beginLevel(); return; }
+    if(S.scene === 'level_clear'){ e.preventDefault(); advance(); return; }
+    if(S.scene === 'win'){ e.preventDefault(); startGame(); return; }
+    if(S.scene === 'over'){ e.preventDefault(); retryLevel(); return; }
+  }
+  if(S.scene === 'playing'){
+    const idx = ['1','2','3','4'].indexOf(k);
+    if(idx >= 0){ e.preventDefault(); answer(idx); return; }
+    const letter = ['a','b','c','d'].indexOf(k.toLowerCase());
+    if(letter >= 0){ e.preventDefault(); answer(letter); }
+  }
+});
+
+function retryLevel(){
+  BGM.setBoss(S.level === LEVELS.length-1);
+  beginLevel();
+}
+
+$('startBtn').onclick = () => { SFX.play('click', .5); startGame(); };
+$('goBtn').onclick = () => { SFX.play('click', .5); beginLevel(); };
+$('nextBtn').onclick = () => { SFX.play('click', .5); advance(); };
+$('retryBtn').onclick = () => { SFX.play('click', .5); retryLevel(); };
+$('againBtn').onclick = () => { SFX.play('click', .5); S.level = 0; startGame(); };
+$('winMenuBtn').onclick = () => { toMenu(); };
+$('overMenuBtn').onclick = () => { toMenu(); };
+$('quitBtn').onclick = () => { if(S.scene === 'playing' || S.scene === 'intro'){ toMenu(); } else toMenu(); };
+$('muteBtn').onclick = () => {
+  const on = !SFX.on;
+  SFX.on = on; BGM.on = on;
+  if(on){ BGM.el.play().catch(()=>{}); SFX.play('click', .4); } else { BGM.el.pause(); }
+  $('muteBtn').textContent = on ? '🔊' : '🔇';
+};
+
+function toMenu(){
+  clearInterval(clearTimer); clearInterval(introTimer);
+  setScene('menu');
+  buildMenu();
+  showScreen('scrMenu');
+  $('qtext').textContent = '准备开始…';
+  answersEl.innerHTML = '';
+  explainEl.textContent = '';
+  S.current = null;
+  renderHUD();
+}
+
+/* =====================================================================
+   主循环
+   ===================================================================== */
+let fps = 0, fCount = 0, fT = 0, last = performance.now();
+function loop(now){
+  const dt = now - last; last = now;
+  fCount++;
+  if(now - fT > 500){ fps = Math.round(fCount * 1000 / (now - fT)); GF.fps = fps; fCount = 0; fT = now; }
+
+  // 战斗动画
+  if(AN.mode === 'hit'){
+    const d = now - AN.t0;
+    if(d < 130){ AN.heroDX = (d/130) * 48; AN.slash = 0; AN.flash = 0; }
+    else if(d < 230){ AN.heroDX = 48; AN.slash = 1; AN.flash = 1; AN.monDX = 10; }
+    else if(d < 560){ const p = (d-230)/330; AN.heroDX = 48*(1-p); AN.slash = 1-p; AN.flash = 1-p; AN.monDX = 10*(1-p); }
+    else { AN.mode = ''; AN.heroDX = 0; AN.monDX = 0; AN.slash = 0; AN.flash = 0; }
+  } else if(AN.mode === 'hurt'){
+    const d = now - AN.t0;
+    if(d < 420){ AN.shake = Math.sin(d/26) * 5 * (1 - d/420); }
+    else { AN.mode = ''; AN.shake = 0; }
+  }
+  drawRibbon(now);
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   启动
+   ===================================================================== */
+function boot(){
+  loadSave();
+  buildMenu();
+  $('muteBtn').textContent = '🔊';
+  setScene('menu');
+  renderHUD();
+  showScreen('scrMenu');
+  fitDiagram();
+  requestAnimationFrame(loop);
+  // 音频解锁
+  const unlock = () => { if(S.scene !== 'menu') BGM.el.play().catch(()=>{}); };
+  document.addEventListener('pointerdown', unlock, { once:true });
+}
+boot();
+</script>
+</body>
+</html>

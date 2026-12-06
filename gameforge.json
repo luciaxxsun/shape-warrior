@@ -1,0 +1,850 @@
+{
+  "name": "\u6570\u5f62\u52c7\u58eb",
+  "created": "2026-12-06T09:22:41",
+  "assets": [
+    {
+      "name": "hero",
+      "kind": "sprite",
+      "files": [
+        "assets\\sprites\\hero.png",
+        "assets\\sprites\\hero.json",
+        "assets\\sprites\\hero_frames.tres",
+        "assets\\sprites\\hero_preview.gif"
+      ],
+      "recipe": {
+        "tool": "forge_sprite",
+        "kind": "character",
+        "seed": 7,
+        "spec": {
+          "hair": "short",
+          "outfit": "robe",
+          "skin": 2,
+          "hair_hue": "#2a2a3a",
+          "body_hue": "#f0c9a2",
+          "legs_hue": "#3a4a8c",
+          "seed": 7,
+          "extra": {}
+        },
+        "animations": {
+          "idle_down": [
+            0,
+            1
+          ],
+          "walk_down": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "idle_left": [
+            6,
+            7
+          ],
+          "walk_left": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "idle_right": [
+            12,
+            13
+          ],
+          "walk_right": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "idle_up": [
+            18,
+            19
+          ],
+          "walk_up": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        "fps": 8,
+        "frame_size": [
+          16,
+          16
+        ]
+      },
+      "created": "2026-12-06T09:22:41",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "hero2",
+      "kind": "sprite",
+      "files": [
+        "assets\\sprites\\hero2.png",
+        "assets\\sprites\\hero2.json",
+        "assets\\sprites\\hero2_frames.tres",
+        "assets\\sprites\\hero2_preview.gif"
+      ],
+      "recipe": {
+        "tool": "forge_sprite",
+        "kind": "character",
+        "seed": 11,
+        "spec": {
+          "hair": "short",
+          "outfit": "tunic",
+          "skin": 3,
+          "hair_hue": "#7a3b1f",
+          "body_hue": "#e8b98a",
+          "legs_hue": "#2f3b6b",
+          "seed": 11,
+          "extra": {}
+        },
+        "animations": {
+          "idle_down": [
+            0,
+            1
+          ],
+          "walk_down": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "idle_left": [
+            6,
+            7
+          ],
+          "walk_left": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "idle_right": [
+            12,
+            13
+          ],
+          "walk_right": [
+            14,
+            15,
+            16,
+            17
+          ],
+          "idle_up": [
+            18,
+            19
+          ],
+          "walk_up": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        "fps": 8,
+        "frame_size": [
+          16,
+          16
+        ]
+      },
+      "created": "2026-12-06T09:22:44",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "mon_slime",
+      "kind": "sprite",
+      "files": [
+        "assets\\sprites\\mon_slime.png",
+        "assets\\sprites\\mon_slime.json",
+        "assets\\sprites\\mon_slime_frames.tres",
+        "assets\\sprites\\mon_slime_preview.gif"
+      ],
+      "recipe": {
+        "tool": "forge_sprite",
+        "kind": "monster",
+        "monster": "slime",
+        "seed": 21,
+        "hue": "#3ddc97",
+        "animations": {
+          "idle": [
+            0,
+            1
+          ]
+        },
+        "fps": 2,
+        "frame_size": [
+          16,
+          16
+        ]
+      },
+      "created": "2026-12-06T09:22:47",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "mon_bat",
+      "kind": "sprite",
+      "files": [
+        "assets\\sprites\\mon_bat.png",
+        "assets\\sprites\\mon_bat.json",
+        "assets\\sprites\\mon_bat_frames.tres",
+        "assets\\sprites\\mon_bat_preview.gif"
+      ],
+      "recipe": {
+        "tool": "forge_sprite",
+        "kind": "monster",
+        "monster": "bat",
+        "seed": 22,
+        "hue": "#b06bff",
+        "animations": {
+          "idle": [
+            0,
+            1
+          ]
+        },
+        "fps": 2,
+        "frame_size": [
+          16,
+          16
+        ]
+      },
+      "created": "2026-12-06T09:22:48",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "mon_ghost",
+      "kind": "sprite",
+      "files": [
+        "assets\\sprites\\mon_ghost.png",
+        "assets\\sprites\\mon_ghost.json",
+        "assets\\sprites\\mon_ghost_frames.tres",
+        "assets\\sprites\\mon_ghost_preview.gif"
+      ],
+      "recipe": {
+        "tool": "forge_sprite",
+        "kind": "monster",
+        "monster": "ghost",
+        "seed": 23,
+        "hue": "#9fe8ff",
+        "animations": {
+          "idle": [
+            0,
+            1
+          ]
+        },
+        "fps": 2,
+        "frame_size": [
+          16,
+          16
+        ]
+      },
+      "created": "2026-12-06T09:22:49",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "mon_golem",
+      "kind": "sprite",
+      "files": [
+        "assets\\sprites\\mon_golem.png",
+        "assets\\sprites\\mon_golem.json",
+        "assets\\sprites\\mon_golem_frames.tres",
+        "assets\\sprites\\mon_golem_preview.gif"
+      ],
+      "recipe": {
+        "tool": "forge_sprite",
+        "kind": "monster",
+        "monster": "golem",
+        "seed": 24,
+        "hue": "#ff8a3d",
+        "animations": {
+          "idle": [
+            0,
+            1
+          ]
+        },
+        "fps": 2,
+        "frame_size": [
+          16,
+          16
+        ]
+      },
+      "created": "2026-12-06T09:22:49",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "mon_beast",
+      "kind": "sprite",
+      "files": [
+        "assets\\sprites\\mon_beast.png",
+        "assets\\sprites\\mon_beast.json",
+        "assets\\sprites\\mon_beast_frames.tres",
+        "assets\\sprites\\mon_beast_preview.gif"
+      ],
+      "recipe": {
+        "tool": "forge_sprite",
+        "kind": "monster",
+        "monster": "beast",
+        "seed": 25,
+        "hue": "#ff4d6d",
+        "animations": {
+          "idle": [
+            0,
+            1
+          ]
+        },
+        "fps": 2,
+        "frame_size": [
+          16,
+          16
+        ]
+      },
+      "created": "2026-12-06T09:22:50",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "sfx_click",
+      "kind": "sfx",
+      "files": [
+        "assets\\sfx\\sfx_click_1.wav",
+        "assets\\sfx\\sfx_click_2.wav"
+      ],
+      "recipe": {
+        "tool": "forge_sfx",
+        "engine": "synth",
+        "variants": [
+          {
+            "preset": "ui_click",
+            "seed": 31,
+            "style": "modern",
+            "variation": 0,
+            "file": "sfx_click_1.wav",
+            "seconds": 0.91
+          },
+          {
+            "preset": "ui_click",
+            "seed": 31,
+            "style": "modern",
+            "variation": 1,
+            "file": "sfx_click_2.wav",
+            "seconds": 0.91
+          }
+        ]
+      },
+      "created": "2026-12-06T09:22:52",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "sfx_hit",
+      "kind": "sfx",
+      "files": [
+        "assets\\sfx\\sfx_hit_1.wav",
+        "assets\\sfx\\sfx_hit_2.wav",
+        "assets\\sfx\\sfx_hit_3.wav"
+      ],
+      "recipe": {
+        "tool": "forge_sfx",
+        "engine": "synth",
+        "variants": [
+          {
+            "preset": "hit",
+            "seed": 32,
+            "style": "modern",
+            "variation": 0,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.0,
+              "env_sustain": 0.02377949617523886,
+              "env_punch": 0.0,
+              "env_decay": 0.10486431825196828,
+              "base_freq": 0.2867870403966084,
+              "freq_limit": 0.0,
+              "freq_ramp": -0.5793415871268919,
+              "freq_dramp": 0.0,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.0,
+              "arp_speed": 0.0,
+              "duty": 0.5558985391867911,
+              "duty_ramp": 0.0,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.0,
+              "pha_ramp": 0.0,
+              "lpf_freq": 1.0,
+              "lpf_ramp": 0.0,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.09741611370949532,
+              "hpf_ramp": 0.0,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_hit_1.wav",
+            "seconds": 0.906
+          },
+          {
+            "preset": "hit",
+            "seed": 32,
+            "style": "modern",
+            "variation": 1,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.0,
+              "env_sustain": 0.02377949617523886,
+              "env_punch": 0.0008704922519939817,
+              "env_decay": 0.07201051913395827,
+              "base_freq": 0.2677334624332883,
+              "freq_limit": 0.0,
+              "freq_ramp": -0.5793415871268919,
+              "freq_dramp": 0.0,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.049689061638820864,
+              "arp_speed": 0.019348171719553206,
+              "duty": 0.6022429241727237,
+              "duty_ramp": 0.0,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.0,
+              "pha_ramp": 0.0,
+              "lpf_freq": 1.0,
+              "lpf_ramp": 0.0,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.09741611370949532,
+              "hpf_ramp": -0.029632781649600082,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_hit_2.wav",
+            "seconds": 0.893
+          },
+          {
+            "preset": "hit",
+            "seed": 32,
+            "style": "modern",
+            "variation": 2,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.0,
+              "env_sustain": 0.02377949617523886,
+              "env_punch": 0.0,
+              "env_decay": 0.10486431825196828,
+              "base_freq": 0.2867870403966084,
+              "freq_limit": 0.0,
+              "freq_ramp": -0.5973031541064048,
+              "freq_dramp": -0.03525859623744059,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.0,
+              "arp_speed": 0.0,
+              "duty": 0.5558985391867911,
+              "duty_ramp": -0.007824162295061152,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.0,
+              "pha_ramp": 0.02785774231850216,
+              "lpf_freq": 0.9637145611847182,
+              "lpf_ramp": -0.005738786903054627,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.09741611370949532,
+              "hpf_ramp": -0.0437016885100101,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_hit_3.wav",
+            "seconds": 0.906
+          }
+        ]
+      },
+      "created": "2026-12-06T09:22:53",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "sfx_whoosh",
+      "kind": "sfx",
+      "files": [
+        "assets\\sfx\\sfx_whoosh_1.wav",
+        "assets\\sfx\\sfx_whoosh_2.wav"
+      ],
+      "recipe": {
+        "tool": "forge_sfx",
+        "engine": "synth",
+        "variants": [
+          {
+            "preset": "whoosh",
+            "seed": 33,
+            "style": "modern",
+            "variation": 0,
+            "file": "sfx_whoosh_1.wav",
+            "seconds": 1.525
+          },
+          {
+            "preset": "whoosh",
+            "seed": 33,
+            "style": "modern",
+            "variation": 1,
+            "file": "sfx_whoosh_2.wav",
+            "seconds": 1.525
+          }
+        ]
+      },
+      "created": "2026-12-06T09:22:54",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "sfx_hurt",
+      "kind": "sfx",
+      "files": [
+        "assets\\sfx\\sfx_hurt_1.wav",
+        "assets\\sfx\\sfx_hurt_2.wav"
+      ],
+      "recipe": {
+        "tool": "forge_sfx",
+        "engine": "synth",
+        "variants": [
+          {
+            "preset": "hurt",
+            "seed": 34,
+            "style": "modern",
+            "variation": 0,
+            "sfxr": {
+              "wave_type": 3,
+              "env_attack": 0.0,
+              "env_sustain": 0.022931224032226683,
+              "env_punch": 0.0,
+              "env_decay": 0.10598174763051647,
+              "base_freq": 0.4142432626444706,
+              "freq_limit": 0.0,
+              "freq_ramp": -0.3110689814189857,
+              "freq_dramp": 0.0,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.0,
+              "arp_speed": 0.0,
+              "duty": 0.0,
+              "duty_ramp": 0.0,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.0,
+              "pha_ramp": 0.0,
+              "lpf_freq": 1.0,
+              "lpf_ramp": 0.0,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.28637167576441264,
+              "hpf_ramp": 0.0,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_hurt_1.wav",
+            "seconds": 0.907
+          },
+          {
+            "preset": "hurt",
+            "seed": 34,
+            "style": "modern",
+            "variation": 1,
+            "sfxr": {
+              "wave_type": 3,
+              "env_attack": 0.0,
+              "env_sustain": 0.012298643882265595,
+              "env_punch": 0.0,
+              "env_decay": 0.10598174763051647,
+              "base_freq": 0.41832862795905706,
+              "freq_limit": 0.023292137145750222,
+              "freq_ramp": -0.3110689814189857,
+              "freq_dramp": -0.014614377433620762,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.03175627057931818,
+              "arp_speed": 0.0,
+              "duty": 0.0,
+              "duty_ramp": 0.0,
+              "repeat_speed": 0.0,
+              "pha_offset": -0.0487737492048146,
+              "pha_ramp": 0.0,
+              "lpf_freq": 1.0,
+              "lpf_ramp": 0.0,
+              "lpf_resonance": 0.014263312930301683,
+              "hpf_freq": 0.28637167576441264,
+              "hpf_ramp": 0.0,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_hurt_2.wav",
+            "seconds": 0.906
+          }
+        ]
+      },
+      "created": "2026-12-06T09:22:55",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "sfx_powerup",
+      "kind": "sfx",
+      "files": [
+        "assets\\sfx\\sfx_powerup_1.wav",
+        "assets\\sfx\\sfx_powerup_2.wav"
+      ],
+      "recipe": {
+        "tool": "forge_sfx",
+        "engine": "synth",
+        "variants": [
+          {
+            "preset": "powerup",
+            "seed": 35,
+            "style": "modern",
+            "variation": 0,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.0,
+              "env_sustain": 0.22669601160827654,
+              "env_punch": 0.0,
+              "env_decay": 0.398955638783436,
+              "base_freq": 0.42419201882288127,
+              "freq_limit": 0.0,
+              "freq_ramp": 0.1071813589807234,
+              "freq_dramp": 0.0,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.0,
+              "arp_speed": 0.0,
+              "duty": 0.4503245702314024,
+              "duty_ramp": 0.0,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.0,
+              "pha_ramp": 0.0,
+              "lpf_freq": 1.0,
+              "lpf_ramp": 0.0,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.0,
+              "hpf_ramp": 0.0,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_powerup_1.wav",
+            "seconds": 1.358
+          },
+          {
+            "preset": "powerup",
+            "seed": 35,
+            "style": "modern",
+            "variation": 1,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.0325059280471091,
+              "env_sustain": 0.22669601160827654,
+              "env_punch": 0.0,
+              "env_decay": 0.398955638783436,
+              "base_freq": 0.42419201882288127,
+              "freq_limit": 0.0,
+              "freq_ramp": 0.12192466014141011,
+              "freq_dramp": 0.007014783269133219,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.0,
+              "arp_speed": 0.0,
+              "duty": 0.41691894037965016,
+              "duty_ramp": 0.0,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.0,
+              "pha_ramp": 0.0,
+              "lpf_freq": 1.0,
+              "lpf_ramp": -0.028181860396609006,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.0,
+              "hpf_ramp": 0.01355995513827421,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_powerup_2.wav",
+            "seconds": 1.36
+          }
+        ]
+      },
+      "created": "2026-12-06T09:22:57",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "sfx_coin",
+      "kind": "sfx",
+      "files": [
+        "assets\\sfx\\sfx_coin_1.wav",
+        "assets\\sfx\\sfx_coin_2.wav",
+        "assets\\sfx\\sfx_coin_3.wav"
+      ],
+      "recipe": {
+        "tool": "forge_sfx",
+        "engine": "synth",
+        "variants": [
+          {
+            "preset": "coin",
+            "seed": 36,
+            "style": "modern",
+            "variation": 0,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.0,
+              "env_sustain": 0.09832139165762781,
+              "env_punch": 0.5754973320127718,
+              "env_decay": 0.4836990141909384,
+              "base_freq": 0.564350260266549,
+              "freq_limit": 0.0,
+              "freq_ramp": 0.0,
+              "freq_dramp": 0.0,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.0,
+              "arp_speed": 0.0,
+              "duty": 0.0,
+              "duty_ramp": 0.0,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.0,
+              "pha_ramp": 0.0,
+              "lpf_freq": 1.0,
+              "lpf_ramp": 0.0,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.0,
+              "hpf_ramp": 0.0,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_coin_1.wav",
+            "seconds": 1.432
+          },
+          {
+            "preset": "coin",
+            "seed": 36,
+            "style": "modern",
+            "variation": 1,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.0,
+              "env_sustain": 0.10798034391590114,
+              "env_punch": 0.5754973320127718,
+              "env_decay": 0.47743712913571656,
+              "base_freq": 0.6105455847913844,
+              "freq_limit": 0.048243992776003275,
+              "freq_ramp": 0.0,
+              "freq_dramp": -0.02681408356788133,
+              "vib_strength": 0.0,
+              "vib_speed": 0.035159252167520944,
+              "arp_mod": 0.009731055189993044,
+              "arp_speed": 0.0,
+              "duty": 0.0,
+              "duty_ramp": -0.0393060484100657,
+              "repeat_speed": 0.0,
+              "pha_offset": 0.024492546175259783,
+              "pha_ramp": 0.0,
+              "lpf_freq": 0.9969399021691078,
+              "lpf_ramp": 0.0,
+              "lpf_resonance": 0.0,
+              "hpf_freq": 0.0,
+              "hpf_ramp": 0.0,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_coin_2.wav",
+            "seconds": 1.423
+          },
+          {
+            "preset": "coin",
+            "seed": 36,
+            "style": "modern",
+            "variation": 2,
+            "sfxr": {
+              "wave_type": 0,
+              "env_attack": 0.019420925365562267,
+              "env_sustain": 0.11418193735225364,
+              "env_punch": 0.5674193447141104,
+              "env_decay": 0.513111721611861,
+              "base_freq": 0.564350260266549,
+              "freq_limit": 0.008728862106558474,
+              "freq_ramp": -0.037140002867416255,
+              "freq_dramp": 0.023692948865346813,
+              "vib_strength": 0.0,
+              "vib_speed": 0.0,
+              "arp_mod": 0.0,
+              "arp_speed": 0.0,
+              "duty": 0.0,
+              "duty_ramp": -0.033268228402039746,
+              "repeat_speed": 0.0,
+              "pha_offset": -0.045774834642336976,
+              "pha_ramp": 0.009597823426057098,
+              "lpf_freq": 1.0,
+              "lpf_ramp": 0.017689963863940214,
+              "lpf_resonance": 0.017541387331016303,
+              "hpf_freq": 0.0,
+              "hpf_ramp": -0.026921954609992218,
+              "sound_vol": 0.5
+            },
+            "file": "sfx_coin_3.wav",
+            "seconds": 1.507
+          }
+        ]
+      },
+      "created": "2026-12-06T09:22:58",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "bgm_main",
+      "kind": "music",
+      "files": [
+        "assets\\music\\bgm_main.wav",
+        "assets\\music\\bgm_main.mid"
+      ],
+      "recipe": {
+        "tool": "forge_music",
+        "mood": "adventure",
+        "style": "chiptune",
+        "seed": 41,
+        "bpm": 118,
+        "bars": 16,
+        "key": "A",
+        "mode": "mixolydian",
+        "progression": [
+          0,
+          3,
+          6,
+          4,
+          0,
+          3,
+          6,
+          4,
+          0,
+          3,
+          6,
+          4,
+          0,
+          3,
+          6,
+          4
+        ]
+      },
+      "created": "2026-12-06T09:23:03",
+      "license": "CC0-1.0 (procedurally generated)"
+    },
+    {
+      "name": "bgm_boss",
+      "kind": "music",
+      "files": [
+        "assets\\music\\bgm_boss.wav",
+        "assets\\music\\bgm_boss.mid"
+      ],
+      "recipe": {
+        "tool": "forge_music",
+        "mood": "boss",
+        "style": "chiptune",
+        "seed": 42,
+        "bpm": 146,
+        "bars": 16,
+        "key": "D",
+        "mode": "minor",
+        "progression": [
+          0,
+          1,
+          0,
+          6,
+          0,
+          1,
+          0,
+          6,
+          0,
+          1,
+          0,
+          6,
+          0,
+          1,
+          0,
+          6
+        ]
+      },
+      "created": "2026-12-06T09:23:07",
+      "license": "CC0-1.0 (procedurally generated)"
+    }
+  ]
+}
