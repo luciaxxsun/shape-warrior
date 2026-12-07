@@ -125,6 +125,23 @@ body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#122347 0%,#07
 .missItem:first-of-type{border-top:none}
 .missItem em{font-style:normal;color:var(--red)}
 .missItem strong{color:var(--green);font-weight:700}
+
+/* ---------- 招式图鉴 ---------- */
+.skChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:680px}
+.sk{position:relative;width:52px;height:52px;border-radius:14px;border:1.5px solid #1e2d50;background:#0b1428;
+  color:#3f5178;font-family:inherit;font-size:17px;cursor:default;display:grid;place-items:center}
+.sk.on{border-color:#2f5188;color:var(--blue);cursor:pointer;background:#0f1e3a}
+.sk.on:hover{border-color:var(--blue)}
+.sk.sel{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,204,77,.3)}
+.sk i{position:absolute;bottom:2px;right:5px;font-style:normal;font-size:9px;color:#4c6690;letter-spacing:0}
+.skCard{width:min(680px,92vw);aspect-ratio:8/5;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#0d1832,#0a1327);border:1px solid #22345c}
+.skCard canvas{display:block;width:100%;height:100%}
+.skText{max-width:620px;text-align:center;font-size:14px;color:#b9cdea;line-height:1.6}
+.skText b{display:block;color:var(--gold);font-size:16px;letter-spacing:2px;margin-bottom:2px}
+.newSkill{display:flex;align-items:center;gap:10px;background:#12233f;border:1px solid #33507f;
+  border-left:3px solid var(--gold);border-radius:12px;padding:9px 16px;font-size:13px;color:#c7d9f2}
+.newSkill em{font-style:normal;color:var(--gold);font-weight:700;letter-spacing:1px}
 @media (max-width:620px){
   #app{padding:7px 9px 8px}
   #hud{font-size:11px;gap:5px}
@@ -154,6 +171,7 @@ body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#122347 0%,#07
     <div id="bar"><i id="barFill"></i></div>
     <div class="chip">分数 <b id="score">0</b></div>
     <div class="chip" id="hpChip"><span id="hearts"></span></div>
+    <button class="chip icon" id="skBtn" title="招式图鉴">✦</button>
     <button class="chip icon" id="muteBtn" title="声音">🔊</button>
     <button class="chip icon" id="quitBtn" title="返回">✕</button>
   </div>
@@ -183,6 +201,7 @@ body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#122347 0%,#07
   <div class="introName" id="introName">图形之门</div>
   <div class="introTip" id="introTip"></div>
   <div class="exCard"><b>例题</b><span id="introEx"></span></div>
+  <div class="newSkill" id="introSkill"><em>本关解锁</em><span id="introSkillName">—</span></div>
   <div class="meta" id="introMeta"></div>
   <button class="bigBtn" id="goBtn">进入关卡<span class="k">Enter</span></button>
   <div class="cd" id="introCd">3 秒后自动开始</div>
@@ -198,6 +217,7 @@ body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#122347 0%,#07
     <div class="stat"><i>最高连击</i><b id="clearCombo">0</b></div>
   </div>
   <div class="missBox" id="clearMiss" hidden></div>
+  <div class="newSkill" id="clearSkill" style="cursor:pointer"><em>解锁新招式</em><span id="clearSkillName">—</span></div>
   <button class="bigBtn" id="nextBtn">下一关<span class="k">Enter</span></button>
   <div class="cd" id="clearCd">6 秒后自动继续</div>
 </div>
@@ -228,6 +248,15 @@ body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#122347 0%,#07
   <div class="missBox" id="overMiss" hidden></div>
   <button class="bigBtn" id="retryBtn">重试本关<span class="k">Enter</span></button>
   <button class="ghostBtn" id="overMenuBtn">返回菜单</button>
+</div>
+
+<!-- ============ 招式图鉴 ============ -->
+<div class="screen" id="scrSkill" hidden>
+  <div class="tag">招式图鉴 · 每通一关解锁一个</div>
+  <div class="skChips" id="skChips"></div>
+  <div class="skCard"><canvas id="skCanvas"></canvas></div>
+  <div class="skText"><b id="skName">识形之眼</b><span id="skDesc"></span></div>
+  <button class="bigBtn" id="skClose">收起<span class="k">Esc</span></button>
 </div>
 
 <script>
@@ -1078,6 +1107,142 @@ const QPL = 6;            // 每关题数
 const TOTAL_STARS = LEVELS.length * 3;
 
 /* =====================================================================
+   招式：每通一关解锁一个，后面的关卡会用到前面招式的结论
+   ===================================================================== */
+const SKILLS = [
+  { name:'识形之眼', lv:1, desc:'先看边数、看角、看对称轴 —— 所有图形题的入口。',
+    draw: c => {
+      dClear(c);
+      const p = [[210,86],[430,86],[430,306],[210,306]];
+      drawPoly(c, p);
+      rightAngle(c, p[3], p[0], p[2], 22);
+      rightAngle(c, p[2], p[1], p[3], 22);
+      dashLine(c, 210, 196, 430, 196, 'rgba(255,204,77,.45)');
+      dashLine(c, 320, 86, 320, 306, 'rgba(255,204,77,.45)');
+      tag(c, '4 条边一样长 · 4 个直角', 320, 352, '#ffcc4d');
+    } },
+  { name:'绕行之环', lv:2, desc:'周长 = 把四条边拉直了量一遍；长方形 =（长 + 宽）× 2。',
+    draw: c => {
+      dClear(c);
+      drawPoly(c, [[90,70],[310,70],[310,196],[90,196]]);
+      tag(c, '长', 200, 44); tag(c, '宽', 336, 133);
+      let x = 90; const y = 300;
+      const segs = [[220,'长'],[126,'宽'],[220,'长'],[126,'宽']];
+      segs.forEach(([len, lab]) => {
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y);
+        c.strokeStyle = '#ffcc4d'; c.lineWidth = 4; c.lineCap = 'round'; c.stroke();
+        tag(c, lab, x + len/2, y - 26, '#ffcc4d');
+        x += len;
+      });
+      tag(c, '拉直后连成一条线', 320, 356);
+    } },
+  { name:'割补之手', lv:3, desc:'不会算的图形就切一刀、拼一下，变成长方形再算。',
+    draw: c => {
+      dClear(c);
+      const sk = 56;
+      const p = [[150 + sk/2, 300],[430 + sk/2, 300],[430 - sk/2, 110],[150 - sk/2, 110]];
+      drawPoly(c, p);
+      dashLine(c, 150 + sk/2, 110, 150 + sk/2, 300);
+      c.beginPath(); c.moveTo(150 - sk/2, 110); c.lineTo(150 + sk/2, 110); c.lineTo(150 + sk/2, 300); c.closePath();
+      c.fillStyle = 'rgba(255,204,77,.35)'; c.fill();
+      tag(c, '切下这块', 236, 74, '#ffcc4d');
+      tag(c, '拼到右边 → 变成长方形', 360, 356, '#ffcc4d');
+    } },
+  { name:'圆周之律', lv:4, desc:'π = 3.14；周长 = 2πr，面积 = πr²。圆的一切都从半径 r 出发。',
+    draw: c => {
+      dClear(c);
+      c.beginPath(); c.arc(320, 150, 100, 0, 7);
+      c.fillStyle = 'rgba(90,160,255,.14)'; c.fill();
+      c.strokeStyle = '#7fc4ff'; c.lineWidth = 3.5; c.stroke();
+      c.beginPath(); c.moveTo(320, 150); c.lineTo(420, 150);
+      c.strokeStyle = '#ffcc4d'; c.lineWidth = 2.4; c.stroke();
+      tag(c, 'r', 376, 122, '#ffcc4d');
+      let x = 80;
+      for(let i = 0; i < 3; i++){
+        c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 160, 300);
+        c.strokeStyle = '#5b86c4'; c.lineWidth = 3; c.stroke();
+        x += 160;
+      }
+      tag(c, '周长 ≈ 3.14 个直径', 320, 348, '#ffcc4d');
+    } },
+  { name:'弦图之矢', lv:5, desc:'勾股定理：a² + b² = c²。弦图用面积拼出来，不用背。',
+    draw: c => {
+      dClear(c);
+      const A = [250, 250], B = [410, 250], C = [250, 130];
+      c.fillStyle = 'rgba(90,160,255,.16)'; c.strokeStyle = '#5b86c4'; c.lineWidth = 2;
+      c.beginPath(); c.rect(250, 250, 160, 160); c.fill(); c.stroke();
+      c.beginPath(); c.rect(130, 130, 120, 120); c.fill(); c.stroke();
+      drawPoly(c, [A, B, C]);
+      tag(c, 'a²', 330, 344, '#7fc4ff');
+      tag(c, 'b²', 190, 190, '#7fc4ff');
+      tag(c, 'c²', 392, 176, '#ffcc4d');
+      tag(c, '直角三角形的两条直角边平方和 = 斜边平方', 320, 62, '#ffcc4d');
+    } },
+  { name:'容积之匙', lv:6, desc:'立体图形先找底面积，再乘高 —— 体积 = 底面积 × 高。',
+    draw: c => {
+      dClear(c);
+      boxDraw(c, 226, 168, 176, 138, 74, ['长', '高', '宽']);
+      tag(c, '体积 = 底面积 × 高', 320, 352, '#ffcc4d');
+      tag(c, '表面积 = 6 个面的和', 320, 62);
+    } },
+  { name:'坡度之尺', lv:7, desc:'斜率 = 上升 ÷ 前进。它就是「陡不陡」的尺子。',
+    draw: c => {
+      dClear(c);
+      const A = [140, 300], B = [460, 300], C = [460, 160];
+      drawPoly(c, [A, B, C]);
+      rightAngle(c, B, A, C, 18);
+      tag(c, '前进 8', 300, 344);
+      tag(c, '上升 4', 508, 230, '#ffcc4d');
+      tag(c, '斜率 = 4 ÷ 8 = 0.5', 320, 68, '#ffcc4d');
+    } },
+  { name:'切线之刃', lv:8, desc:'曲线上每一点的斜率叫导数；导数 = 切线的斜率。',
+    draw: c => {
+      dClear(c);
+      const P = plotMap(5, 10);
+      drawPlot(c, P);
+      plotCurve(c, P, u => u*u, 3.1);
+      const m = 4;
+      c.beginPath();
+      c.moveTo(P.X(1.3), P.Y(4 + m*(1.3 - 2)));
+      c.lineTo(P.X(2.7), P.Y(4 + m*(2.7 - 2)));
+      c.strokeStyle = '#ffcc4d'; c.lineWidth = 3; c.stroke();
+      plotPoint(c, P, 2, 4, '(2,4)');
+      tag(c, 'y = x² 在 x=2 处斜率 4', 470, 74, '#ffcc4d');
+    } },
+  { name:'积分之手', lv:9, desc:'积分 = 曲线下面的面积。把面积切成小条，再加起来。',
+    draw: c => {
+      dClear(c);
+      const P = plotMap(5, 10);
+      drawPlot(c, P);
+      const fn = u => u*u*0.7;
+      for(let i = 0; i < 10; i++){
+        const x0 = i*0.38, x1 = x0 + 0.38;
+        const h = fn(x0);
+        c.fillStyle = 'rgba(255,204,77,.22)';
+        c.fillRect(P.X(x0), P.Y(h), P.X(x1) - P.X(x0) - 1, P.Y(0) - P.Y(h));
+      }
+      plotCurve(c, P, fn, 4.2);
+      tag(c, '切成小条，再累加', 320, 372, '#ffcc4d');
+    } },
+  { name:'数形合一', lv:10, desc:'几何量和微积分量的分界，其实只是一条线：面积。',
+    draw: c => {
+      dClear(c);
+      drawPoly(c, [[92,286],[252,286],[172,142]], { dots:false });
+      tag(c, '几何', 172, 326, '#7fc4ff');
+      tag(c, '=', 320, 214, '#ffcc4d');
+      c.beginPath();
+      for(let i = 0; i <= 60; i++){
+        const u = i/60*3;
+        const x = 388 + u*52, y = 286 - Math.pow(u, 1.55)*26;
+        i ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.strokeStyle = '#ffcc4d'; c.lineWidth = 3; c.stroke();
+      tag(c, '微积分', 470, 326, '#ffcc4d');
+      tag(c, '曲线下的面积，就是几何的面积', 320, 62);
+    } }
+];
+
+/* =====================================================================
    状态
    ===================================================================== */
 const S = {
@@ -1085,7 +1250,8 @@ const S = {
   hearts:4, maxHearts:4, score:0, combo:0, bestCombo:0,
   levelCorrect:0, levelTotal:0, totalCorrect:0, totalAnswered:0,
   stars:0, pool:[], current:null, locked:false,
-  missQueue:[], levelMisses:[], allMisses:[], best:0, maxLevel:0
+  missQueue:[], levelMisses:[], allMisses:[], best:0, maxLevel:0,
+  sk:[], skSel:0
 };
 const GF = {
   controls:{ start:['Enter',' '], action:['1','2','3','4'], move:[] },
@@ -1111,14 +1277,83 @@ function loadSave(){
     S.best = +(localStorage.getItem('sx_best') || 0);
     S.maxLevel = Math.min(LEVELS.length-1, +(localStorage.getItem('sx_max') || 0));
     S.stars = +(localStorage.getItem('sx_stars') || 0);
-  }catch(e){}
+    S.sk = (JSON.parse(localStorage.getItem('sx_sk') || '[]') || [])
+             .filter(n => Number.isInteger(n) && n >= 0 && n < SKILLS.length);
+  }catch(e){ S.sk = []; }
+  // 老存档补发：已经打过的关卡，招式直接给
+  for(let i = 0; i < S.maxLevel; i++) if(!S.sk.includes(i)) S.sk.push(i);
 }
 function saveProgress(){
   try{
     localStorage.setItem('sx_max', String(S.maxLevel));
     localStorage.setItem('sx_stars', String(S.stars));
+    localStorage.setItem('sx_sk', JSON.stringify(S.sk));
     if(S.score > S.best) localStorage.setItem('sx_best', String(S.score));
   }catch(e){}
+}
+
+/* ---------- 招式图鉴 ---------- */
+// 每关「会用到」的旧招式（0 基下标），在关卡介绍里标出来
+const NEEDS = {
+  1:[0], 2:[1], 3:[2], 4:[2], 5:[2], 6:[0],
+  7:[6], 8:[2, 6], 9:[0, 1, 2, 3, 4, 5, 6, 7, 8]
+};
+
+function paintCanvas(cv, fn){
+  const box = cv.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(box.width * dpr));
+  const h = Math.max(1, Math.round(box.height * dpr));
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const c = cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+  const s = Math.min(w / DW, h / DH), ox = (w - DW * s) / 2, oy = (h - DH * s) / 2;
+  c.setTransform(s, 0, 0, s, ox, oy);
+  c.save();
+  try{ fn(c); }catch(e){ console.error(e); }
+  c.restore();
+}
+
+function buildSkillChips(){
+  const box = $('skChips');
+  box.innerHTML = '';
+  SKILLS.forEach((sk, i) => {
+    const owned = S.sk.includes(i);
+    const b = document.createElement('button');
+    b.className = 'sk' + (owned ? ' on' : '') + (i === S.skSel ? ' sel' : '');
+    b.innerHTML = (owned ? '✦' : '🔒') + '<i>' + (i + 1) + '</i>';
+    b.title = owned ? sk.name : '第 ' + (i + 1) + ' 关解锁';
+    b.onclick = () => {
+      S.skSel = i;
+      SFX.play('click', .35);
+      drawSkillPane();
+    };
+    box.appendChild(b);
+  });
+}
+
+function drawSkillPane(){
+  const sk = SKILLS[S.skSel] || SKILLS[0];
+  const owned = S.sk.includes(S.skSel);
+  $('skName').textContent = sk.name;
+  $('skDesc').textContent = owned ? sk.desc : '通关第 ' + (S.skSel + 1) + ' 关解锁。' + sk.desc;
+  buildSkillChips();
+  paintCanvas($('skCanvas'), sk.draw);
+}
+
+function openSkills(){
+  if(S.scene === 'playing' && S.locked) return;      // 等待结算时不打断
+  if(S.scene === 'level_clear') clearInterval(clearTimer);
+  if(!S.sk.includes(S.skSel)) S.skSel = S.sk.length ? Math.max(...S.sk) : 0;
+  $('scrSkill').hidden = false;
+  drawSkillPane();
+  SFX.play('click', .4);
+}
+
+function closeSkills(){
+  if($('scrSkill').hidden) return;
+  $('scrSkill').hidden = true;
+  if(S.scene === 'level_clear') startClearCountdown();
 }
 
 /* =====================================================================
@@ -1250,6 +1485,7 @@ function playHurt(){
    游戏流程
    ===================================================================== */
 function showScreen(id){
+  $('scrSkill').hidden = true;
   ['scrMenu','scrIntro','scrClear','scrWin','scrOver'].forEach(k => { $(k).hidden = (k !== id); });
   if(!id) ['scrMenu','scrIntro','scrClear','scrWin','scrOver'].forEach(k => { $(k).hidden = true; });
 }
@@ -1308,7 +1544,10 @@ function openIntro(){
   $('introName').textContent = L.name;
   $('introTip').textContent = L.tag + ' · ' + L.tip;
   $('introEx').textContent = L.ex;
-  $('introMeta').textContent = '本关 ' + QPL + ' 题 · 生命 ' + T.hearts + ' · ' + T.name + '模式';
+  const sk = SKILLS[S.level], need = NEEDS[S.level] || [];
+  $('introSkillName').textContent = sk.name + ' —— ' + sk.desc;
+  $('introMeta').textContent = '本关 ' + QPL + ' 题 · 生命 ' + T.hearts + ' · ' + T.name + '模式' +
+    (need.length ? '　｜　要用到：' + need.map(i => SKILLS[i].name + '（第' + (i+1) + '关）').join('、') : '');
   showScreen('scrIntro');
   let n = 3;
   $('introCd').textContent = n + ' 秒后自动开始';
@@ -1439,6 +1678,8 @@ function levelClear(){
   const bonus = stars * 150;
   S.score += bonus;
   if(S.level + 1 > S.maxLevel) S.maxLevel = Math.min(LEVELS.length-1, S.level+1);
+  const newSkill = !S.sk.includes(S.level);
+  if(newSkill) S.sk.push(S.level);
   saveProgress();
   emit('level_clear', { level: S.level+1, stars, accuracy: Math.round(acc*100) });
 
@@ -1448,15 +1689,22 @@ function levelClear(){
   $('clearScore').textContent = S.score;
   $('clearCombo').textContent = S.bestCombo;
   renderMissBox($('clearMiss'), S.levelMisses);
+  $('clearSkillName').textContent = SKILLS[S.level].name + ' —— ' + SKILLS[S.level].desc;
+  $('clearSkill').style.opacity = newSkill ? '1' : '.55';
+  $('clearSkill').firstElementChild.textContent = newSkill ? '解锁新招式' : '已拥有的招式';
   showScreen('scrClear');
   SFX.play('power', .5);
   renderHUD();
 
   const last = S.level >= LEVELS.length - 1;
   $('nextBtn').innerHTML = (last ? '查看战绩' : '下一关') + '<span class="k">Enter</span>';
+  startClearCountdown();
+}
+
+function startClearCountdown(){
+  clearInterval(clearTimer);
   let n = 6;
   $('clearCd').textContent = n + ' 秒后自动继续';
-  clearInterval(clearTimer);
   clearTimer = setInterval(() => {
     n--;
     if(n <= 0){ clearInterval(clearTimer); advance(); }
@@ -1514,6 +1762,14 @@ function renderMissBox(el, list){
    ===================================================================== */
 document.addEventListener('keydown', e => {
   const k = e.key;
+  // 招式图鉴打开时，只处理关闭
+  if(!$('scrSkill').hidden){
+    if(k === 'Escape' || k === 'Enter' || k === ' '){ e.preventDefault(); closeSkills(); }
+    return;
+  }
+  if(k === 'Escape'){
+    if(S.scene === 'playing' && !S.locked){ e.preventDefault(); openSkills(); return; }
+  }
   if(k === 'Enter' || k === ' '){
     if(S.scene === 'menu'){ e.preventDefault(); startGame(); return; }
     if(S.scene === 'intro'){ e.preventDefault(); beginLevel(); return; }
@@ -1542,6 +1798,9 @@ $('againBtn').onclick = () => { SFX.play('click', .5); S.level = 0; startGame();
 $('winMenuBtn').onclick = () => { toMenu(); };
 $('overMenuBtn').onclick = () => { toMenu(); };
 $('quitBtn').onclick = () => { if(S.scene === 'playing' || S.scene === 'intro'){ toMenu(); } else toMenu(); };
+$('skBtn').onclick = () => { openSkills(); };
+$('skClose').onclick = () => { SFX.play('click', .4); closeSkills(); };
+$('clearSkill').onclick = () => { openSkills(); };
 $('muteBtn').onclick = () => {
   const on = !SFX.on;
   SFX.on = on; BGM.on = on;
