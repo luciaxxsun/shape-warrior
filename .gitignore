@@ -10,3 +10,12 @@ assets/sprites/*.tres
 assets/sprites/*_preview.gif
 assets/sprites/*_sheet_preview.png
 assets/sprites/hero2*
+
+# 开发用文件不进公开仓库（只留在本地）
+DESIGN.md
+PIPELINE.md
+gameforge.json
+build_game.py
+make_autotest.py
+_shots.py
+game.src.html
